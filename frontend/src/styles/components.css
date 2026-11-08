@@ -1,0 +1,52 @@
+/* Shared components, BEM naming: block__element--modifier. One class per selector. */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+.card__title { font-weight: 600; }
+
+.btn {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.btn--primary { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-surface); }
+.btn--danger { border-color: var(--color-danger); color: var(--color-danger); }
+
+.form-field { display: grid; gap: var(--space-1); }
+.form-field__error { color: var(--color-danger); margin: 0; }
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid currentColor;
+}
+.badge--approved { color: var(--color-ok); }
+.badge--rejected { color: var(--color-danger); }
+.badge--pending { color: var(--color-warn); }
+.badge--cancelled { color: var(--color-muted); }
+
+dialog {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: var(--space-4);
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+
+.toast-area { position: fixed; right: var(--space-3); bottom: var(--space-3); display: grid; gap: var(--space-2); }
+.toast {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}

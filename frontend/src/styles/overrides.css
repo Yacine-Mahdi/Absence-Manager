@@ -1,0 +1,6 @@
+/* FullCalendar and Chart.js tweaks only. Everything else belongs in components.css. */
+.fc {
+  --fc-border-color: var(--color-border);
+  --fc-page-bg-color: var(--color-surface);
+  --fc-today-bg-color: color-mix(in srgb, var(--color-brand) 8%, transparent);
+}

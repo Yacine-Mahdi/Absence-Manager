@@ -1,0 +1,25 @@
+import { defineConfig } from "vite";
+import { resolve } from "node:path";
+
+export default defineConfig({
+  server: {
+    port: 5173,
+    proxy: {
+      // Same origin for the browser => session cookie + CSRF work without CORS.
+      "/api": "http://localhost:8080",
+      // Regex keys (^...$) so that /login.html is NOT proxied, only POST /login.
+      "^/login$": "http://localhost:8080",
+      "^/logout$": "http://localhost:8080",
+    },
+  },
+  build: {
+    outDir: "../src/main/resources/static", // Spring Boot serves the build output
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, "index.html"),
+        login: resolve(__dirname, "login.html"),
+      },
+    },
+  },
+});
