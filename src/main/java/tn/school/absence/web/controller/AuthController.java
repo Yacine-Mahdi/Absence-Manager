@@ -1,4 +1,4 @@
-package tn.school.absence.web;
+package tn.school.absence.web.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
