@@ -107,7 +107,7 @@ function teamRow(team: TeamDto, tableArea: HTMLElement): HTMLTableRowElement {
   const actions = el("div", { className: "teams__actions" });
   actions.append(editButton, deleteButton);
 
-  const actionsCell = el("td", { className: "table__cell" });
+  const actionsCell = el("td", { className: "table__cell table__cell--actions" });
   actionsCell.append(actions);
 
   const row = el("tr");
