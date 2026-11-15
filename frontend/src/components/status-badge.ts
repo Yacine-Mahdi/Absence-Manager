@@ -21,3 +21,11 @@ class StatusBadge extends HTMLElement {
 }
 
 customElements.define("status-badge", StatusBadge);
+
+// Tells TypeScript that "status-badge" is a known tag, so el("status-badge") and
+// document.createElement("status-badge") are typed like built-in tags.
+declare global {
+  interface HTMLElementTagNameMap {
+    "status-badge": StatusBadge;
+  }
+}
