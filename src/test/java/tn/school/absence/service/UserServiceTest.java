@@ -212,6 +212,30 @@ class UserServiceTest {
     }
 
     @Test
+    void createShouldRejectFutureHireDate() {
+        UserCreateRequest request = new UserCreateRequest(
+                "future@example.com",
+                "Future User",
+                "Password123",
+                Role.HR,
+                null,
+                LocalDate.of(2026, 11, 14),
+                new BigDecimal("20.0")
+        );
+
+        when(userRepository.findByEmail("future@example.com"))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.create(request)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), exception.getStatusCode().value());
+        verify(userRepository, never()).save(any(AppUser.class));
+    }
+
+    @Test
     void createShouldRejectNonHRUserWithoutTeam() {
         UserCreateRequest request = new UserCreateRequest(
                 "employee@example.com",
@@ -285,6 +309,35 @@ class UserServiceTest {
 
         assertEquals(oldHash, user.getPasswordHash());
         assertEquals("Updated Employee", result.fullName());
+    }
+
+    @Test
+    void updateShouldRejectFutureHireDate() {
+        AppUser user = existingUser();
+
+        UserUpdateRequest request = new UserUpdateRequest(
+                "updated@example.com",
+                "Updated Employee",
+                "",
+                Role.HR,
+                null,
+                LocalDate.of(2026, 11, 14),
+                new BigDecimal("20.0")
+        );
+
+        when(userRepository.findById(7L))
+                .thenReturn(Optional.of(user));
+
+        when(userRepository.findByEmail("updated@example.com"))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.update(7L, request)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST.value(), exception.getStatusCode().value());
+        assertEquals(LocalDate.of(2020, 11, 12), user.getHireDate());
     }
 
     @Test

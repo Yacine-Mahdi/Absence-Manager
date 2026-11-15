@@ -70,6 +70,7 @@ public class UserService {
         }
 
         validateTeam(request.role(), request.teamId());
+        validateHireDate(request.hireDate());
         validatePasswordLength(request.password());
 
         AppUser user = new AppUser();
@@ -102,6 +103,7 @@ public class UserService {
         });
 
         validateTeam(request.role(), request.teamId());
+        validateHireDate(request.hireDate());
 
         user.setEmail(email);
         user.setFullName(request.fullName().trim());
@@ -163,6 +165,15 @@ public class UserService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Team not found"
+            );
+        }
+    }
+
+    private void validateHireDate(LocalDate hireDate) {
+        if (hireDate.isAfter(LocalDate.now(clock))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Hire date cannot be in the future"
             );
         }
     }
