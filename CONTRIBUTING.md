@@ -10,7 +10,15 @@
 - Merge or rebase `main` into your branch every day.
 - Commit prefixes: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
 - Review checklist: tests present, no edited migration, migration named with a timestamp, no new dependency, no `innerHTML` with data,
-  DTO and `types.ts` changed together, role checks on the server.
+  no API/user data in `href`/`src`, DTO and `types.ts` changed together, role checks on the server,
+  shared frontend helpers reused (and documented in `docs/frontend-components.md` when new).
+
+## Frontend shared components
+Before writing DOM code, read [docs/frontend-components.md](docs/frontend-components.md). It lists the helpers every page
+uses (`el()` to create elements, `confirmDialog()`, toasts, form errors) with one example each.
+- Create elements with `el()` from `frontend/src/dom.ts`, not with `innerHTML`.
+- Do not write a second version of an existing helper. If one is missing a feature, extend it in its own small PR.
+- A new shared component gets its section in `docs/frontend-components.md` in the same PR.
 
 ## Flyway rules (most common source of broken databases)
 

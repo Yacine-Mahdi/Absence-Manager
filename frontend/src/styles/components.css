@@ -22,6 +22,41 @@
 .form-field { display: grid; gap: var(--space-1); }
 .form-field__error { color: var(--color-danger); margin: 0; }
 
+/* Form-level error box (showFormError). Field-level messages use .form-field__error. */
+.form-error {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-danger);
+  border-radius: var(--radius);
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 8%, var(--color-surface));
+}
+
+/* Data tables (Teams, Users, Holidays...). Wrap the table in .table__wrapper when it can scroll. */
+.table__wrapper { overflow: auto; max-height: 70vh; border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-surface);
+}
+.table__head-cell {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.table__cell {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.table__cell--actions { text-align: right; white-space: nowrap; }
+.table__row--empty { color: var(--color-muted); text-align: center; }
+/* Sticky header: the head cells stay visible while the .table__wrapper scrolls.
+   Put this modifier on each <th> (one class per selector: no ".table--sticky-header th"). */
+.table__head-cell--sticky { position: sticky; top: 0; z-index: 1; }
+
 .badge {
   display: inline-block;
   padding: var(--space-1) var(--space-2);
@@ -41,7 +76,11 @@ dialog {
   color: var(--color-text);
   padding: var(--space-4);
 }
+
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.dialog__message { margin: 0; max-width: 30rem; }
+.dialog__wrapper { display: flex; flex-direction: column; align-items: center; }
+.dialog__actions { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
 
 .toast-area { position: fixed; right: var(--space-3); bottom: var(--space-3); display: grid; gap: var(--space-2); }
 .toast {
@@ -50,3 +89,6 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
+.toast--success { border-left: calc(var(--border-width) * 4) solid var(--color-ok); }
+.toast--error { border-left: calc(var(--border-width) * 4) solid var(--color-danger); }
+.toast--info { border-left: calc(var(--border-width) * 4) solid var(--color-brand); }

@@ -318,6 +318,7 @@ Read the Team feature first (`TeamController`, `TeamService`, `TeamRepository`, 
 | [docs/scenarios.md](docs/scenarios.md) | The 7 graded scenarios with expected results |
 | [AGENTS.md](AGENTS.md) | Project rules read by AI coding tools |
 | [docs/clickup.md](docs/clickup.md) | ClickUp structure and sprint tasks |
+| [docs/frontend-components.md](docs/frontend-components.md) | Shared frontend helpers (`el`, dialog, toast...) with examples |
 
 **Ownership**
 
