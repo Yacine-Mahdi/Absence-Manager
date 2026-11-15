@@ -17,8 +17,9 @@ let toastArea: HTMLElement | null = null;
 export function showToast(message: string, kind: ToastKind = "info"): void {
   const toast = el("div", { className: `toast toast--${kind}`, text: message });
 
-  if (toastArea?.isConnected) {
-    addToast(toastArea, toast);
+if (toastArea?.isConnected) {
+    const area = toastArea;
+    requestAnimationFrame(() => addToast(area, toast));
     return;
   }
 
