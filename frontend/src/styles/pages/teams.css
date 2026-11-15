@@ -1,0 +1,19 @@
+/* Teams admin page styles. Use only tokens from tokens.css. */
+
+.teams__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.teams__title { margin: 0; }
+
+.teams__actions { display: inline-flex; gap: var(--space-2); }
+
+.teams__error { display: flex; align-items: center; gap: var(--space-3); }
+.teams__error-message { margin: 0; color: var(--color-danger); }
+
+.teams__form { display: grid; gap: var(--space-3); min-width: min(24rem, 100%); }
+.teams__form-title { margin: 0; }
+.teams__form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }

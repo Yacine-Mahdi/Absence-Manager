@@ -16,7 +16,7 @@ const HR_ONLY: readonly Role[] = ["HR"];
  */
 export const navItems: readonly NavItem[] = [
   { label: "Accueil", href: "/", roles: ALL_ROLES },
-  { label: "Équipes", href: "/teams.html", roles: HR_ONLY },
+  { label: "Équipes", href: "/hr/teams.html", roles: HR_ONLY },
   { label: "Utilisateurs", href: "/users.html", roles: HR_ONLY },
   { label: "Jours fériés", href: "/holidays.html", roles: HR_ONLY },
  

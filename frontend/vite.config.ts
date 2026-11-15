@@ -19,6 +19,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         login: resolve(__dirname, "login.html"),
+        teams: resolve(__dirname, "hr/teams.html"),
       },
     },
   },
