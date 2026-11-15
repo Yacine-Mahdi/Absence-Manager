@@ -32,3 +32,8 @@ export interface TeamRequest {
   name: string;
   minStaff: number;
 }
+
+export interface Holiday {
+    date: string;
+    label: string;
+}

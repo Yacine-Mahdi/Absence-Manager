@@ -1,6 +1,7 @@
 # Contributing
 
 ## Git workflow
+
 - `main` is protected: merge only through a pull request with 1 review and green CI
   (GitHub: Settings -> Branches -> Add rule: require PR, require approvals, require status checks `backend` and `frontend`).
 - Short-lived branches named with the ClickUp task ID: `feat/CU-86abc12-leave-form`, `fix/CU-86abc34-notice-rule`.
@@ -12,7 +13,9 @@
   DTO and `types.ts` changed together, role checks on the server.
 
 ## Flyway rules (most common source of broken databases)
+
 The whole baseline schema is ONE file: `V202611051500__initial_schema.sql`. New migrations are only for changes found while building.
+
 1. Never edit a migration that is merged. Add a new file.
 2. Name: `V<YYYYMMDDHHmm>__short_description.sql`, digits only in the version, two underscores before the description.
    Create one with: `touch src/main/resources/db/migration/V$(date +%Y%m%d%H%M)__add_leave_requests.sql`
@@ -27,10 +30,37 @@ The whole baseline schema is ONE file: `V202611051500__initial_schema.sql`. New 
 10. Mention the new migration in the PR description and the team chat.
 
 ## Definition of done (every task)
+
 - Merged through a reviewed PR with CI green
 - The related scenario test passes
 - Works on a clean clone following the README
 
 ## Secrets
+
 Never commit `.env`, real passwords, API keys or SMTP credentials. Seed passwords are for local development only.
 If a secret is committed by mistake, rotate it: deleting the file later does not remove it from Git history.
+
+## Frontend Pages Organization
+
+### HTML pages location
+
+All new HTML pages must follow this folder convention:
+
+- **HR pages:** `frontend/hr/`
+- **Manager pages:** `frontend/manager/`
+- **Public pages:** Follow the existing frontend structure.
+
+### Vite configuration
+
+Every new HTML page must also be declared in `rollupOptions.input` in `vite.config.ts`.
+This is required so that Vite includes the page in the production build.
+
+### Example
+
+When adding a new HR page:
+
+1. Create the HTML file in `frontend/hr/`.
+2. Add the page to `rollupOptions.input` in `vite.config.ts`.
+3. Verify that the page is included in the production build.
+
+The same convention applies to Manager pages.
