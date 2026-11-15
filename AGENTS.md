@@ -57,7 +57,10 @@ JWT, microservices. Ask before adding any library or dependency.
 
 ## Frontend rules
 - TypeScript `strict`. No `any` (use `unknown` and narrow). Run `pnpm run typecheck`.
-- Never use `innerHTML` with API or user data. Use `textContent` / `createElement`.
+- Never use `innerHTML` with API or user data. Build DOM with `el()` from `src/dom.ts`
+  (or `createElement` + `textContent`). Never put API/user data in `href`/`src`; events use `addEventListener`.
+- Reuse the shared helpers listed in `docs/frontend-components.md` (`el`, `confirmDialog`, ...)
+  instead of writing new ones. A new shared component gets a section in that file in the same PR.
 - Every Java DTO has a matching interface in `frontend/src/api/types.ts`; update both in the same PR.
 - Dates stay ISO strings ("2027-08-09") end to end; avoid `new Date("YYYY-MM-DD")` for logic.
 - All HTTP goes through `src/api/client.ts` (CSRF header, 401 handling, typed errors).
