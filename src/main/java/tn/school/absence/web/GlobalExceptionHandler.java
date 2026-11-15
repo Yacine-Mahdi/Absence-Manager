@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
 
     ApiError error = new ApiError(
             null,
-            "Invalid date. Please provide a valid date in YYYY-MM-DD format."
+"Invalid request body. Please provide valid JSON."
     );
 
     return ResponseEntity
