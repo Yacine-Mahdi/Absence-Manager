@@ -65,7 +65,7 @@ public class SecurityConfig {
             res.setStatus(HttpStatus.FORBIDDEN.value());
             res.setContentType("application/json");
             res.setCharacterEncoding("UTF-8");
-            res.getWriter().write("{\"message\":\"Access denied\"}");
+res.getWriter().write("{\"rule\":null,\"message\":\"Access denied\"}");
         } else {
             res.sendRedirect("/access-denied.html");
         }
