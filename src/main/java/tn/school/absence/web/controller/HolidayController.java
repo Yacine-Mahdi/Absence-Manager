@@ -9,7 +9,7 @@ import tn.school.absence.web.dto.HolidayRequest;
 
 import java.time.LocalDate;
 import java.util.List;
-
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,7 +45,7 @@ public class HolidayController {
     @PreAuthorize("hasRole('HR')")
     public HolidayDto updateHoliday(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date, // format
             // iso
-            @RequestBody HolidayRequest request) {
+           @Valid @RequestBody HolidayRequest request) {
 
         return holidayService.updateHoliday(date, request);
 
@@ -53,7 +53,7 @@ public class HolidayController {
 
     @PostMapping("/hr/holidays")
     @PreAuthorize("hasRole('HR')")
-    public ResponseEntity<HolidayDto> addHoliday(@RequestBody HolidayRequest request) {
+    public ResponseEntity<HolidayDto> addHoliday(@Valid @RequestBody HolidayRequest request) {
 
         HolidayDto result = holidayService.addHoliday(request);
 

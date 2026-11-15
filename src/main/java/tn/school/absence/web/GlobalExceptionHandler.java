@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 import tn.school.absence.web.dto.ApiError;
-
+import org.springframework.http.converter.HttpMessageNotReadableException;
 /** One JSON error shape for the whole API: { "rule": ..., "message": ... } (see frontend ApiError). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,4 +30,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(new ApiError("CONSTRAINT", "Duplicate value or the item is still in use"));
     }
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiError> handleInvalidJson(
+        HttpMessageNotReadableException ex) {
+
+    ApiError error = new ApiError(
+            null,
+            "Invalid date. Please provide a valid date in YYYY-MM-DD format."
+    );
+
+    return ResponseEntity
+            .status(HttpStatus.BAD_REQUEST)
+            .body(error);
+}
 }
