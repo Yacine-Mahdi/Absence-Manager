@@ -32,3 +32,37 @@ export interface TeamRequest {
   name: string;
   minStaff: number;
 }
+/** Java: web/dto/UserDto */
+export interface UserDto {
+  id: number;
+  email: string;
+  fullName: string;
+  role: Role;
+  teamId: number | null;
+  hireDate: string;
+  paidLeaveBalance: number;
+  active: boolean;
+  seniorityYears: number;
+}
+
+/** Java: web/dto/UserCreateRequest */
+export interface UserCreateRequest {
+  email: string;
+  fullName: string;
+  password: string;
+  role: Role;
+  teamId: number | null;
+  hireDate: string;
+  paidLeaveBalance: number;
+}
+
+/** Java: web/dto/UserUpdateRequest */
+export interface UserUpdateRequest {
+  email: string;
+  fullName: string;
+  password?: string | null;
+  role: Role;
+  teamId: number | null;
+  hireDate: string;
+  paidLeaveBalance: number;
+}
