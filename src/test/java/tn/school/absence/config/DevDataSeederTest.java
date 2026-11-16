@@ -47,7 +47,7 @@ class DevDataSeederTest {
 
     @Test
     void skipsWhenDevDataAlreadyExists() {
-        when(users.findByEmail(DevDataSeeder.DEV_SEED_MARKER)).thenReturn(Optional.of(new AppUser()));
+        when(users.count()).thenReturn(6L);
 
         seeder().run();
 
@@ -57,8 +57,21 @@ class DevDataSeederTest {
     }
 
     @Test
-    void seedsTeamDemoUsersAndHolidaysWhenMissing() {
-        when(users.findByEmail(DevDataSeeder.DEV_SEED_MARKER)).thenReturn(Optional.empty());
+    void skipsWhenTheOnlyUserIsNotTheBootstrapAdmin() {
+        when(users.count()).thenReturn(1L);
+        when(users.findByEmail(BootstrapAdmin.ADMIN_EMAIL)).thenReturn(Optional.empty());
+
+        seeder().run();
+
+        verify(teams, never()).save(any());
+        verify(users, never()).save(any());
+        verify(holidays, never()).save(any());
+    }
+
+    @Test
+    void seedsTeamDemoUsersAndHolidaysAfterBootstrapCreatedOmar() {
+        when(users.count()).thenReturn(1L);
+        when(users.findByEmail(BootstrapAdmin.ADMIN_EMAIL)).thenReturn(Optional.of(new AppUser()));
         when(teams.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         seeder().run();
@@ -70,13 +83,21 @@ class DevDataSeederTest {
 
         ArgumentCaptor<AppUser> savedUsers = ArgumentCaptor.forClass(AppUser.class);
         verify(users, times(5)).save(savedUsers.capture());
-        List<String> emails = savedUsers.getAllValues().stream().map(AppUser::getEmail).toList();
+        List<AppUser> demoUsers = savedUsers.getAllValues();
         assertEquals(List.of(
             "nadia@company.tn", "lea@company.tn", "karim@company.tn",
-            "sonia@company.tn", "paul@company.tn"), emails);
-        assertFalse(emails.contains("omar@company.tn"));
-        assertEquals(Role.MANAGER, savedUsers.getAllValues().get(0).getRole());
-        savedUsers.getAllValues().forEach(user -> {
+            "sonia@company.tn", "paul@company.tn"),
+            demoUsers.stream().map(AppUser::getEmail).toList());
+        assertFalse(demoUsers.stream().anyMatch(u -> BootstrapAdmin.ADMIN_EMAIL.equals(u.getEmail())));
+        assertEquals(Role.MANAGER, demoUsers.get(0).getRole());
+        assertEquals(List.of("18", "10", "20", "12", "5"),
+            demoUsers.stream().map(u -> u.getPaidLeaveBalance().toPlainString()).toList());
+        assertEquals(List.of(
+            LocalDate.of(2019, 1, 15), LocalDate.of(2025, 1, 15),
+            LocalDate.of(2021, 1, 15), LocalDate.of(2024, 1, 15),
+            LocalDate.of(2026, 1, 15)),
+            demoUsers.stream().map(AppUser::getHireDate).toList());
+        demoUsers.forEach(user -> {
             assertTrue(encoder.matches(DevDataSeeder.DEV_PASSWORD, user.getPasswordHash()));
             assertTrue(user.isActive());
         });

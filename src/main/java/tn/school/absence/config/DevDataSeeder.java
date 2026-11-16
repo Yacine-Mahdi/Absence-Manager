@@ -28,9 +28,6 @@ import tn.school.absence.repository.UserRepository;
 @Order(2)
 public class DevDataSeeder implements CommandLineRunner {
 
-    /** Marker proving the dev seed already ran; Omar alone must not skip it. */
-    static final String DEV_SEED_MARKER = "nadia@company.tn";
-
     /** Local development password, documented in the README. Never reuse elsewhere. */
     static final String DEV_PASSWORD = "ChangeMe-dev1";
 
@@ -51,7 +48,11 @@ public class DevDataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (users.findByEmail(DEV_SEED_MARKER).isPresent()) return;
+        // Only seed when the startup bootstrap just created Omar in an empty database.
+        // This keeps dev data from leaking into a database that already has users.
+        boolean onlyBootstrapAdmin = users.count() == 1
+            && users.findByEmail(BootstrapAdmin.ADMIN_EMAIL).isPresent();
+        if (!onlyBootstrapAdmin) return;
 
         Team support = new Team();
         support.setName("Support");
