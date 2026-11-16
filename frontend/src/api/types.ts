@@ -66,3 +66,15 @@ export interface UserUpdateRequest {
   hireDate: string;
   paidLeaveBalance: number;
 }
+
+/** Java: web/dto/HolidayDto */
+export interface HolidayDto {
+  date: string;
+  label: string;
+}
+
+/** Java: web/dto/HolidayRequest */
+export interface HolidayRequest {
+  date: string;
+  label: string;
+}

@@ -20,6 +20,7 @@ export default defineConfig({
         main: resolve(__dirname, "index.html"),
         login: resolve(__dirname, "login.html"),
         teams: resolve(__dirname, "hr/teams.html"),
+        holidays: resolve(__dirname, "hr/holidays.html"),
       },
     },
   },
