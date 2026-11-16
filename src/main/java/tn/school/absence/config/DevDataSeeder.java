@@ -5,6 +5,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import tn.school.absence.entity.AppUser;
@@ -16,14 +17,19 @@ import tn.school.absence.repository.TeamRepository;
 import tn.school.absence.repository.UserRepository;
 
 /**
- * DEV ONLY (profile "dev"): loads the Scenario 1 data when the database is empty.
+ * DEV ONLY (profile "dev"): loads the Scenario 1 team, demo users and holidays.
+ * Omar (HR) is created by {@link BootstrapAdmin} before this runner, in every profile.
  * Passwords are hashed with BCrypt at startup, so no hash is stored in the repo.
  * TODO (Sprint 2): add the approved August 2026 leaves of Karim and Paul once the
  * leave_requests table exists (they drive the "rotation" score in Scenario 5).
  */
 @Component
 @Profile("dev")
+@Order(2)
 public class DevDataSeeder implements CommandLineRunner {
+
+    /** Marker proving the dev seed already ran; Omar alone must not skip it. */
+    static final String DEV_SEED_MARKER = "nadia@company.tn";
 
     /** Local development password, documented in the README. Never reuse elsewhere. */
     static final String DEV_PASSWORD = "ChangeMe-dev1";
@@ -45,14 +51,13 @@ public class DevDataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (users.count() > 0) return;
+        if (users.findByEmail(DEV_SEED_MARKER).isPresent()) return;
 
         Team support = new Team();
         support.setName("Support");
         support.setMinStaff(4);
         support = teams.save(support);
 
-        add("omar@company.tn", "Omar", Role.HR, null, "0", 10);
         add("nadia@company.tn", "Nadia", Role.MANAGER, support.getId(), "18", 8);
         add("lea@company.tn", "Léa", Role.EMPLOYEE, support.getId(), "10", 2);
         add("karim@company.tn", "Karim", Role.EMPLOYEE, support.getId(), "20", 6);
