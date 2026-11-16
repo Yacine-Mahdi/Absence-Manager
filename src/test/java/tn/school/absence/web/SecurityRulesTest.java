@@ -5,8 +5,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,6 +25,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import tn.school.absence.config.SecurityConfig;
 import tn.school.absence.entity.Role;
@@ -46,7 +46,10 @@ import tn.school.absence.web.dto.UserDto;
         UserController.class,
         HolidayController.class
 })
-@Import(SecurityConfig.class)
+@Import({
+        SecurityConfig.class,
+        SecurityRulesTest.ManagerTestController.class
+})
 class SecurityRulesTest {
 
     @Autowired
@@ -60,7 +63,6 @@ class SecurityRulesTest {
 
     @MockitoBean
     private HolidayService holidayService;
-
 
     @ParameterizedTest
     @CsvSource({
@@ -84,7 +86,6 @@ class SecurityRulesTest {
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
     }
-
 
     @ParameterizedTest
     @CsvSource({
@@ -114,7 +115,6 @@ class SecurityRulesTest {
                 .andExpect(status().is(expectedStatus));
     }
 
-
     @Test
     @WithMockUser(roles = "HR")
     void postTeams_withoutCsrf_isForbidden() throws Exception {
@@ -127,16 +127,15 @@ class SecurityRulesTest {
                 .andExpect(status().isForbidden());
     }
 
-
     @ParameterizedTest
     @CsvSource({
             "anonymous, 401",
             "EMPLOYEE, 403",
-            "MANAGER, not-403",
-            "HR, not-403"
+            "MANAGER, 200",
+            "HR, 200"
     })
     void getManagerEndpoint_accessDependsOnRole(
-            String role, String expectedOutcome) throws Exception {
+            String role, int expectedStatus) throws Exception {
 
         MockHttpServletRequestBuilder request =
                 get("/api/manager/anything");
@@ -146,19 +145,8 @@ class SecurityRulesTest {
         }
 
         mockMvc.perform(request)
-                .andExpect(result -> {
-                    int actualStatus = result.getResponse().getStatus();
-
-                    if (expectedOutcome.equals("not-403")) {
-                        assertNotEquals(403, actualStatus,
-                                role + " should not be forbidden");
-                    } else {
-                        assertEquals(Integer.parseInt(expectedOutcome),
-                                actualStatus);
-                    }
-                });
+                .andExpect(status().is(expectedStatus));
     }
-
 
     @ParameterizedTest
     @CsvSource({
@@ -194,7 +182,6 @@ class SecurityRulesTest {
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
     }
-
 
     @ParameterizedTest
     @CsvSource({
@@ -243,7 +230,6 @@ class SecurityRulesTest {
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
     }
-
 
     @ParameterizedTest
     @CsvSource({
@@ -302,7 +288,6 @@ class SecurityRulesTest {
                 .andExpect(status().is(expectedStatus));
     }
 
-
     @ParameterizedTest
     @CsvSource({
             "anonymous, 401",
@@ -338,7 +323,6 @@ class SecurityRulesTest {
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
     }
-
 
     @ParameterizedTest
     @CsvSource({
@@ -379,7 +363,6 @@ class SecurityRulesTest {
                 .andExpect(status().is(expectedStatus));
     }
 
-
     @ParameterizedTest
     @CsvSource({
             "anonymous, 401",
@@ -400,5 +383,14 @@ class SecurityRulesTest {
 
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
+    }
+
+    @RestController
+    static class ManagerTestController {
+
+        @GetMapping("/api/manager/anything")
+        public String managerEndpoint() {
+            return "Manager endpoint accessible";
+        }
     }
 }
