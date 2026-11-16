@@ -1,4 +1,4 @@
-package tn.school.absence.domain;
+package tn.school.absence.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
