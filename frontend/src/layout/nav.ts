@@ -10,13 +10,13 @@ const ALL_ROLES: readonly Role[] = ["EMPLOYEE", "MANAGER", "HR"];
 const HR_ONLY: readonly Role[] = ["HR"];
 
 /**
- * The navigation is data, not markup: the shell only filters on `roles`.
+ * The navigation is data, not markup: nav-bar.ts only filters on `roles`.
  * To add a page, create its HTML file + script (see index.html), register the
  * HTML file in vite.config.ts, then add one line here.
  */
 export const navItems: readonly NavItem[] = [
   { label: "Accueil", href: "/", roles: ALL_ROLES },
-  { label: "Équipes", href: "/teams.html", roles: HR_ONLY },
+  { label: "Équipes", href: "/hr/teams.html", roles: HR_ONLY },
   { label: "Utilisateurs", href: "/users.html", roles: HR_ONLY },
   { label: "Jours fériés", href: "/holidays.html", roles: HR_ONLY },
  

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Démo des composants</title>
+    <!--
+      Dev-only page to SEE the shared components (S1-15): open http://localhost:5173/demo.html
+      On purpose it is NOT in nav.ts (no user sees a link) and NOT in vite.config.ts
+      rollupOptions.input (pnpm build leaves it out, so it never reaches production).
+    -->
+    <script type="module" src="/src/demo/components-demo.ts"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <template id="components-demo">
+      <h2>Démo des composants (test)</h2>
+
+      <h3>Toasts</h3>
+      <p>
+        <button type="button" class="btn" data-toast="success">Succès</button>
+        <button type="button" class="btn" data-toast="error">Erreur</button>
+        <button type="button" class="btn" data-toast="info">Info</button>
+        <button type="button" class="btn" data-ref="toast-burst">5 d'un coup (max 3 visibles)</button>
+      </p>
+
+      <h3>Confirm dialog</h3>
+      <p><button type="button" class="btn btn--danger" data-ref="confirm">Supprimer l'équipe « Support »</button></p>
+
+      <h3>Status badges</h3>
+      <p>
+        <status-badge status="APPROVED"></status-badge>
+        <status-badge status="PENDING"></status-badge>
+        <status-badge status="REJECTED"></status-badge>
+        <status-badge status="CANCELLED"></status-badge>
+      </p>
+
+      <h3>Form error</h3>
+      <form class="card" data-ref="form" novalidate>
+        <div class="form-field">
+          <label for="demo-name">Nom de l'équipe</label>
+          <input id="demo-name" name="name" value="Support" />
+          <p class="form-field__error" data-ref="name-error"></p>
+        </div>
+        <div class="form-field">
+          <label for="demo-error">Réponse simulée du serveur</label>
+          <select id="demo-error" name="error">
+            <option value="ok">Succès</option>
+            <option value="conflict">409 CONSTRAINT (doublon)</option>
+            <option value="validation">400 VALIDATION</option>
+            <option value="forbidden">403 Forbidden</option>
+            <option value="empty">Erreur sans message</option>
+            <option value="network">Serveur injoignable</option>
+            <option value="field">Erreur sous le champ</option>
+          </select>
+        </div>
+        <p>
+          <button type="submit" class="btn btn--primary">Enregistrer</button>
+          <button type="button" class="btn" data-ref="clear">Effacer l'erreur</button>
+        </p>
+      </form>
+
+      <h3>Table (sticky header: scroll inside the table)</h3>
+      <div class="table__wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col" class="table__head-cell table__head-cell--sticky">Nom</th>
+              <th scope="col" class="table__head-cell table__head-cell--sticky">Effectif minimum</th>
+              <th scope="col" class="table__head-cell table__head-cell--sticky">Statut</th>
+              <th scope="col" class="table__head-cell table__head-cell--sticky">Actions</th>
+            </tr>
+          </thead>
+          <tbody data-ref="rows"></tbody>
+        </table>
+      </div>
+
+      <h3>Table vide</h3>
+      <div class="table__wrapper">
+        <table class="table">
+          <tbody>
+            <tr class="table__row--empty"><td class="table__cell" colspan="4">Aucune équipe pour le moment.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+  </body>
+</html>
