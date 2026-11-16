@@ -33,6 +33,11 @@ export interface TeamRequest {
   minStaff: number;
 }
 
+/** Java: web/dto/WorkingDayResponse */
+export interface WorkingDayResponse {
+  workingDays: number;
+}
+  
 export interface Holiday {
     date: string;
     label: string;
