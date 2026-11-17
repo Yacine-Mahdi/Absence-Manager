@@ -1,22 +1,26 @@
-import { api } from "./client";
-import type { HolidayDto, HolidayRequest } from "./types";
+import { api, post } from "./client";
+import type { Holiday } from "./types";
 
-export const listHolidays = (year: number) =>
-  api<HolidayDto[]>(`/api/holidays?year=${year}`);
+export const listHolidays = (year: number): Promise<Holiday[]> => {
+  return api<Holiday[]>(`/api/holidays?year=${year}`);
+};
 
-export const createHoliday = (request: HolidayRequest) =>
-  api<HolidayDto>("/api/hr/holidays", {
-    method: "POST",
-    body: JSON.stringify(request),
-  });
+export const createHoliday = (data: Holiday): Promise<Holiday> => {
+  return post<Holiday>("/api/hr/holidays", data);
+};
 
-export const updateHoliday = (date: string, request: HolidayRequest) =>
-  api<HolidayDto>(`/api/hr/holidays/${date}`, {
+export const updateHoliday = (
+  date: string,
+  data: Holiday
+): Promise<Holiday> => {
+  return api<Holiday>(`/api/hr/holidays/${date}`, {
     method: "PUT",
-    body: JSON.stringify(request),
+    body: JSON.stringify(data),
   });
+};
 
-export const deleteHoliday = (date: string) =>
-  api<void>(`/api/hr/holidays/${date}`, {
+export const deleteHoliday = (date: string): Promise<void> => {
+  return api<void>(`/api/hr/holidays/${date}`, {
     method: "DELETE",
   });
+};

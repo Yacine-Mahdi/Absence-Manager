@@ -32,6 +32,16 @@ export interface TeamRequest {
   name: string;
   minStaff: number;
 }
+
+/** Java: web/dto/WorkingDayResponse */
+export interface WorkingDayResponse {
+  workingDays: number;
+}
+  
+export interface Holiday {
+    date: string;
+    label: string;
+}
 /** Java: web/dto/UserDto */
 export interface UserDto {
   id: number;
