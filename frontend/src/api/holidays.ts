@@ -1,8 +1,7 @@
-
 import { api, post } from "./client";
 import type { Holiday } from "./types";
 
-export const getHolidays = (year: number): Promise<Holiday[]> => {
+export const listHolidays = (year: number): Promise<Holiday[]> => {
   return api<Holiday[]>(`/api/holidays?year=${year}`);
 };
 
