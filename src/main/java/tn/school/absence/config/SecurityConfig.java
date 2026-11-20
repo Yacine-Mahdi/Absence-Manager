@@ -59,18 +59,16 @@ public class SecurityConfig {
                     new AntPathRequestMatcher("/api/**")
                 )
 
-                // 403 JSON pour les API, redirect pour les pages HTML
                 .accessDeniedHandler((req, res, ex) -> {
-                 if (req.getRequestURI().startsWith("/api/")) {
-            res.setStatus(HttpStatus.FORBIDDEN.value());
-            res.setContentType("application/json");
-            res.setCharacterEncoding("UTF-8");
-res.getWriter().write("{\"rule\":null,\"message\":\"Access denied\"}");
-        } else {
-            res.sendRedirect("/access-denied.html");
-        }
-    })
-);
+                    res.setStatus(HttpStatus.FORBIDDEN.value());
+                    if (req.getRequestURI().startsWith("/api/")) {
+                        res.setContentType("application/json");
+                        res.setCharacterEncoding("UTF-8");
+                        res.getWriter().write("{\"rule\":null,\"message\":\"Access denied\"}");
+                    } else {
+                        req.getRequestDispatcher("/access-denied.html").forward(req, res);
+                    }
+                }));
         return http.build();
     }
 

@@ -1,6 +1,5 @@
 import "../styles";
 import "../styles/pages/holidays.css";
-import { me } from "../api/auth";
 import { ApiException } from "../api/client";
 import {
   createHoliday,
@@ -9,6 +8,7 @@ import {
   updateHoliday,
 } from "../api/holidays";
 import type { HolidayDto } from "../api/types";
+import { requireRole } from "../auth/session";
 import { confirmDialog } from "../components/confirm-dialog";
 import { clearFormError, errorMessage, showFormError } from "../components/form-error";
 import { showToast } from "../components/toast";
@@ -29,7 +29,8 @@ async function start(): Promise<void> {
   const app = document.getElementById("app");
   if (!app) return;
 
-  const user = await me();
+  const user = await requireRole(["HR"]);
+  if (!user) return;
 
   const content = el("section", { className: "holidays" });
   const tableArea = el("div", { className: "holidays__table" });

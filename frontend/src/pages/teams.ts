@@ -1,9 +1,9 @@
 import "../styles";
 import "../styles/pages/teams.css";
-import { me } from "../api/auth";
 import { ApiException } from "../api/client";
 import { createTeam, deleteTeam, listTeams, updateTeam } from "../api/teams";
 import type { TeamDto, TeamRequest } from "../api/types";
+import { requireRole } from "../auth/session";
 import { confirmDialog } from "../components/confirm-dialog";
 import { clearFormError, errorMessage, showFormError } from "../components/form-error";
 import { showToast } from "../components/toast";
@@ -16,7 +16,8 @@ async function start(): Promise<void> {
   const app = document.getElementById("app");
   if (!app) return;
 
-  const user = await me();
+  const user = await requireRole(["HR"]);
+  if (!user) return;
 
   const content = el("section");
   const tableArea = el("div");
