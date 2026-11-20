@@ -6,6 +6,18 @@ export function csrfToken(): string {
   return m?.[1] ? decodeURIComponent(m[1]) : "";
 }
 
+/** Spring clears the CSRF cookie on login. Get a fresh token before the first write. */
+export async function ensureCsrfToken(): Promise<string> {
+  const existingToken = csrfToken();
+  if (existingToken) return existingToken;
+
+  const response = await fetch("/api/auth/csrf", { credentials: "same-origin", cache: "no-store" });
+  if (response.status >= 500) throw new TypeError("CSRF endpoint unavailable");
+  const token = csrfToken();
+  if (!response.ok || !token) throw new Error("Could not obtain a CSRF token");
+  return token;
+}
+
 /** Thrown for every non-2xx answer. `body.rule` names the violated business rule, if any. */
 export class ApiException extends Error {
   constructor(
@@ -22,7 +34,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   // FormData (file upload): let the browser set multipart/form-data with its boundary.
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
-  if (method !== "GET") headers.set("X-XSRF-TOKEN", csrfToken());
+  if (method !== "GET") headers.set("X-XSRF-TOKEN", await ensureCsrfToken());
 
   const res = await fetch(path, { ...init, headers, credentials: "same-origin" });
 

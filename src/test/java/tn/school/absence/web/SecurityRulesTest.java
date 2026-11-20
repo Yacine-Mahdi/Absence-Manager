@@ -24,6 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -63,6 +64,14 @@ class SecurityRulesTest {
 
     @MockitoBean
     private HolidayService holidayService;
+
+    @Test
+    @WithMockUser(username = "lea@company.tn", roles = "EMPLOYEE")
+    void hrPageReturnsForbiddenWithAccessDeniedPage() throws Exception {
+        mockMvc.perform(get("/hr/teams.html"))
+                .andExpect(status().isForbidden())
+                .andExpect(forwardedUrl("/access-denied.html"));
+    }
 
     @ParameterizedTest
     @CsvSource({

@@ -1,5 +1,6 @@
-import { logout } from "../api/auth";
 import type { MeDto } from "../api/types";
+import { signOut } from "../auth/session";
+import { showToast } from "../components/toast";
 import { confirmDialog } from "../components/confirm-dialog";
 import { el } from "../dom";
 import { renderNavBar } from "./nav-bar";
@@ -42,8 +43,15 @@ function renderTopbar(user: MeDto): HTMLElement {
       confirmLabel: "Se déconnecter",
     });
     if (!confirmed) return;
-    await logout();
-    location.href = "/login.html";
+
+    logoutButton.disabled = true;
+    try {
+      await signOut();
+    } catch {
+      logoutButton.disabled = false;
+      showToast("La déconnexion a échoué. Réessayez.", "error");
+      logoutButton.focus();
+    }
   });
 
   topbar.append(brand, userInfo, logoutButton);
