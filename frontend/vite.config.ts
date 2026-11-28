@@ -19,6 +19,10 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, "index.html"),
         login: resolve(__dirname, "login.html"),
+        "access-denied": resolve(__dirname, "access-denied.html"),
+        teams: resolve(__dirname, "hr/teams.html"),
+        users: resolve(__dirname, "hr/users.html"),
+        holidays: resolve(__dirname, "hr/holidays.html"),
       },
     },
   },

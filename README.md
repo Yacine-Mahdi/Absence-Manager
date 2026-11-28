@@ -150,7 +150,8 @@ Vite prints `Local: http://localhost:5173/`.
 
 Open **http://localhost:5173** in your browser. You are sent to the login page.
 
-Password for **every** demo user: `ChangeMe-dev1`
+Password for the demo users: `ChangeMe-dev1`.
+Omar's password comes from `ADMIN_INITIAL_PASSWORD`; it defaults to `ChangeMe-dev1` for local development only.
 
 | Email | Role | What they can do |
 |---|---|---|
@@ -236,7 +237,7 @@ java -jar target/absence-manager-0.0.1-SNAPSHOT.jar
 ```
 Then open http://localhost:8080. Before submission, commit the built `src/main/resources/static/` folder (remove it from `.gitignore` in that commit) so graders do not need Node.
 
-**Settings** live in `src/main/resources/application.yml`. Defaults work for local Docker. To override one, set an environment variable (for example `DB_URL`, `DB_USER`, `DB_PASSWORD`, `STORAGE_ENDPOINT`). `.env.example` lists the Docker values. To change them, copy it to `.env` (never commit `.env`) and run `docker compose down -v` first.
+**Settings** live in `src/main/resources/application.yml`. Defaults work for local Docker. To override one, set an environment variable (for example `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_INITIAL_PASSWORD`, `STORAGE_ENDPOINT`), or copy `.env.example` to `.env` (never commit `.env`) and put plain `KEY=VALUE` lines there: Spring now imports that file too (`spring.config.import`). The `MYSQL_*` keys only configure the MySQL container; the backend datasource uses `DB_URL`, `DB_USER` and `DB_PASSWORD`. After changing Docker credentials, run `docker compose down -v` first.
 
 ---
 
@@ -261,7 +262,7 @@ Read the **first** error line in the log. It is usually the real cause.
 | Error or warning about build scripts / `allowBuilds` | `esbuild` is allowed in `frontend/pnpm-workspace.yaml`. If another package is blocked, run `pnpm approve-builds` in `frontend/` and commit the change to `pnpm-workspace.yaml`. |
 | pnpm complains about an unknown config key | pnpm 11 and 12 reject unknown settings. pnpm settings go in `frontend/pnpm-workspace.yaml`, not in `package.json` or `.npmrc`. |
 | `pnpm -v` shows another version than `12.11.2` | `frontend/package.json` pins the version (`packageManager`). Run `pnpm self-update 12.11.2`, or `corepack enable` and run the command again inside `frontend/`. |
-| Login page shows "Email ou mot de passe incorrect" for a demo user | Backend not running, or the database is empty. Check terminal 2 and `docker compose ps`. The demo users are created only when the `users` table is empty and the profile is `dev`. |
+| Login page shows "Email ou mot de passe incorrect" for a demo user | Backend not running, or the database is empty. Check terminal 2 and `docker compose ps`. Omar is created when the `users` table is empty (every profile); the other demo users only when the profile is `dev`. If you set `ADMIN_INITIAL_PASSWORD`, use that password for Omar. |
 | Everything fails with 401 | You are not logged in, or your session expired. Open http://localhost:5173 again. |
 | A POST, PUT or DELETE returns **403** | The CSRF cookie is missing. Always use http://localhost:5173 (not 8080) while developing, and send requests through `src/api/client.ts`. |
 | Blank page after `pnpm build` and opening :8080 | Spring must allow `/assets/**` (see `SecurityConfig`), and the build output must exist in `src/main/resources/static`. |
@@ -284,7 +285,7 @@ absence-manager/
 ├── docker-compose.yml          MySQL, RustFS, Mailpit
 ├── pom.xml                     Java dependencies (Maven)
 ├── src/main/java/tn/school/absence/
-│   ├── config/                 SecurityConfig, ClockConfig, DevDataSeeder
+│   ├── config/                 SecurityConfig, ClockConfig, BootstrapAdmin, DevDataSeeder
 │   ├── domain/                 plain Java, NO Spring: calculator, rules, optimizer
 │   ├── entity/                 JPA entities (one per table)
 │   ├── repository/             database access
@@ -318,6 +319,7 @@ Read the Team feature first (`TeamController`, `TeamService`, `TeamRepository`, 
 | [docs/scenarios.md](docs/scenarios.md) | The 7 graded scenarios with expected results |
 | [AGENTS.md](AGENTS.md) | Project rules read by AI coding tools |
 | [docs/clickup.md](docs/clickup.md) | ClickUp structure and sprint tasks |
+| [docs/frontend-components.md](docs/frontend-components.md) | Shared frontend helpers (`el`, dialog, toast...) with examples |
 
 **Ownership**
 

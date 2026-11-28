@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:./.env[.properties]   # local overrides; plain KEY=VALUE lines
   profiles:
     active: dev            # dev = seeds the Scenario 1 data (see DevDataSeeder)
   datasource:
@@ -23,6 +25,8 @@ spring:
       max-request-size: 6MB
 
 app:
+  bootstrap:
+    admin-password: ${ADMIN_INITIAL_PASSWORD:ChangeMe-dev1}   # local dev only
   storage:
     endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
     access-key: ${STORAGE_ACCESS_KEY:rustfsadmin}    # dev defaults, see .env.example

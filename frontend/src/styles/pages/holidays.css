@@ -1,0 +1,30 @@
+/* Holidays admin page styles. Use only tokens from tokens.css. */
+
+.holidays__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.holidays__title { margin: 0; }
+.holidays__year { min-width: 8rem; }
+
+.holidays__controls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.holidays__date { white-space: nowrap; }
+.holidays__weekday { color: var(--color-muted); }
+.holidays__actions { display: inline-flex; gap: var(--space-2); }
+
+.holidays__form { display: grid; gap: var(--space-3); min-width: min(24rem, 100%); }
+.holidays__form-title { margin: 0; }
+.holidays__form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.holidays__hint { margin: 0; color: var(--color-muted); }
+
+.holidays__error { display: flex; align-items: center; gap: var(--space-3); }
+.holidays__error-message { margin: 0; color: var(--color-danger); }

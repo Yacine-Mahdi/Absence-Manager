@@ -16,9 +16,9 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 /**
  * Session-cookie login + CSRF. You must be able to explain this file:
- *  1. which URLs are public,
- *  2. which roles can reach /api/hr/** and /api/manager/**,
- *  3. why the browser must send the X-XSRF-TOKEN header on POST/PUT/DELETE.
+ * 1. which URLs are public,
+ * 2. which roles can reach /api/hr/** and /api/manager/**,
+ * 3. why the browser must send the X-XSRF-TOKEN header on POST/PUT/DELETE.
  */
 @Configuration
 @EnableMethodSecurity
@@ -32,10 +32,13 @@ public class SecurityConfig {
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
             .authorizeHttpRequests(a -> a
                 // static files built by Vite (the pages themselves load data through /api)
-                .requestMatchers("/", "/index.html", "/login.html", "/assets/**", "/favicon.ico").permitAll()
+                .requestMatchers("/", "/index.html", "/login.html", "/access-denied.html", "/assets/**", "/favicon.ico").permitAll()
                 .requestMatchers("/api/auth/csrf").permitAll()
                 .requestMatchers("/api/hr/**").hasRole("HR")
                 .requestMatchers("/api/manager/**").hasAnyRole("MANAGER", "HR")
+                .requestMatchers("/hr/**").hasRole("HR")
+                .requestMatchers("/manager/**").hasAnyRole("MANAGER", "HR")
+                .requestMatchers("/api/holidays").authenticated()
                 .anyRequest().authenticated())
             // The login page is static HTML. The JS posts to /login and reads the status code.
             .formLogin(f -> f
@@ -48,9 +51,24 @@ public class SecurityConfig {
                 .logoutUrl("/logout")
                 .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
             // API calls get 401 (JSON clients), not a redirect to the login page.
-            .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-                new AntPathRequestMatcher("/api/**")));
+            .exceptionHandling(e -> e
+
+                // Unauthenticated API requests: 401
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                    new AntPathRequestMatcher("/api/**")
+                )
+
+                .accessDeniedHandler((req, res, ex) -> {
+                    res.setStatus(HttpStatus.FORBIDDEN.value());
+                    if (req.getRequestURI().startsWith("/api/")) {
+                        res.setContentType("application/json");
+                        res.setCharacterEncoding("UTF-8");
+                        res.getWriter().write("{\"rule\":null,\"message\":\"Access denied\"}");
+                    } else {
+                        req.getRequestDispatcher("/access-denied.html").forward(req, res);
+                    }
+                }));
         return http.build();
     }
 
