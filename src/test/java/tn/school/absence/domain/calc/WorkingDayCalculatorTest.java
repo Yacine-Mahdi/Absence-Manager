@@ -1,4 +1,4 @@
-package tn.school.absence.domain;
+package tn.school.absence.domain.calc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.time.LocalDate;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import tn.school.absence.domain.calc.WorkingDayCalculator;
 
 /** Numbers come from the PDF scenarios (2027 dates, 13 August is a holiday). */
 class WorkingDayCalculatorTest {
