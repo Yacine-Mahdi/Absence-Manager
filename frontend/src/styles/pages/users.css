@@ -10,7 +10,12 @@
   margin-bottom: var(--space-3);
 }
 
-.users__actions,
+.users__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .users__form-actions {
   display: flex;
   justify-content: flex-end;
