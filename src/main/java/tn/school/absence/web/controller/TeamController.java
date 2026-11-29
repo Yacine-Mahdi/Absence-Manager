@@ -1,4 +1,4 @@
-package tn.school.absence.web;
+package tn.school.absence.web.controller;
 
 import jakarta.validation.Valid;
 import java.util.List;

@@ -18,7 +18,7 @@ Approved paid leave in Aug 2026: Karim 10-14 Aug, Paul 17-21 Aug (they make rota
 - Create team, Omar's HR account, 5 employees, the two holidays, the two 2026 leaves.
 - Edit Léa's balance then restore 10; delete a holiday added by mistake.
 - Log in with each role; as Léa, open a manager/HR screen directly.
-- [ ] create/update/delete recorded  [ ] each role sees only its screens  [ ] no readable password in DB
+- [x] create/update/delete recorded  [x] each role sees only its screens  [x] no readable password in DB
 
 ## 2. Create and validate
 - Léa: paid leave Mon 9 - Fri 13 Aug. Karim: paid leave Fri 6 - Tue 10 Aug, checks duration, cancels. Nadia approves Léa.
