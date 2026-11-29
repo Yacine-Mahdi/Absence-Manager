@@ -1,5 +1,5 @@
 
-package tn.school.absence.web;
+package tn.school.absence.web.controller;
 
 import java.util.List;
 
