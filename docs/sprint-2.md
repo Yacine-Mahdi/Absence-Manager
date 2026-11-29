@@ -90,7 +90,7 @@ Same method as Sprint 1:
 2. Dependencies are not imported: set them by hand using the **Depends on** column.
 3. Replace role labels by real people. Name branches and PRs with the ClickUp ID (`feat/CU-xxxx-submit-request`).
 4. Tags: `mandatory`, `stretch`, `carry-over`, `critical-path`, `blocker`, `scenario-2/3/4`.
-5. Add the file `docs/api-sprint-2.md` (written in S2-02) to the list description: it is the contract.
+5. Add `docs/api-sprint-2.md` (provided with this plan, merged in S2-02) to the list description: it is the contract.
 
 **Definition of done** (unchanged): merged by a reviewed PR with green CI, every checklist item ticked, works on a clean clone, the owner can explain every line. New for this sprint: a business rule is done only when it has a unit test with the numbers of the PDF.
 
@@ -98,12 +98,12 @@ Same method as Sprint 1:
 
 ## 5. Team load
 
-Mandatory work (the pair task S2-19 counts 3 h for each of the two frontend people, on top of their own rows): **139 h**, stretch: **15 h**, over 10 working days.
+Mandatory work (the pair task S2-19 counts 3 h for each of the two frontend people, on top of their own rows): **137 h**, stretch: **15 h**, over 10 working days.
 
 | Role | Mandatory tasks | Hours |
 |---|---|---|
 | Infra | S2-01, S2-03, S2-12, S2-13, S2-17, S2-26 | 25 h |
-| Everyone | S2-02, S2-24, S2-25 | 9 h |
+| Everyone | S2-02, S2-24, S2-25 | 7 h |
 | Backend-2 | S2-04, S2-09, S2-11, S2-14 | 22 h |
 | Algorithms | S2-05, S2-06, S2-16 | 18 h |
 | Backend-1 | S2-07, S2-08, S2-10, S2-15 | 28 h |
@@ -111,13 +111,13 @@ Mandatory work (the pair task S2-19 counts 3 h for each of the two frontend peop
 | Frontend (pair) | S2-19 | 3 h |
 | Frontend-2 | S2-21, S2-22 | 15 h |
 
-The 'Everyone' row (S2-02, S2-24, S2-25) is 8 h **per person** on top of the personal totals. Stretch tasks go to Backend-2 (S2-27), Algorithms (S2-28), Frontend-2 (S2-29) when their own list is done.
+The 'Everyone' row (S2-02, S2-24, S2-25) is 7 h **per person** on top of the personal totals. Stretch tasks go to Backend-2 (S2-27), Algorithms (S2-28), Frontend-2 (S2-29) when their own list is done.
 
 ## 6. Day-by-day plan
 
 | Day | Focus |
 |---|---|
-| Mon 30 Nov | **S2-02 contract meeting (morning, everyone)**. Then: S2-05 step 1 (H1 by noon), S2-07 skeleton, S2-18 shells, S2-19 pair, S2-04, S2-01 hygiene |
+| Mon 30 Nov | **S2-02 contract review (1 h, everyone; the contract is already written)**. Then: S2-05 step 1 (H1 by noon), S2-07 skeleton, S2-18 shells, S2-19 pair, S2-04, S2-01 hygiene |
 | Tue 1 Dec | H4 (9:00), H2 + H3b + H5 (12:00), H6 test harness (18:00). Merge these first, everything else after. |
 | Wed 2 Dec | H3 (12:00). S2-05 rules, S2-06, S2-08 start, S2-12, S2-20 start. 10-minute blockers check. |
 | Thu 3 Dec | S2-06, S2-08, S2-09, S2-12, S2-20, S2-21 |
@@ -191,29 +191,27 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 
 **Pitfalls.** committing your own profile change again (check `git diff` before every commit); renaming a package without updating `@WebMvcTest(...)` lists.
 
-### S2-02 - API contract and decisions meeting, then docs/api-sprint-2.md
-**Area:** Quality | **Owner:** Everyone | **Estimate:** 3 h | **Depends on:** nothing | **Planned:** Mon 30 Nov | **Tags:** mandatory,blocker
+### S2-02 - API contract: review and accept docs/api-sprint-2.md
+**Area:** Quality | **Owner:** Everyone | **Estimate:** 1 h | **Depends on:** nothing | **Planned:** Mon 30 Nov | **Tags:** mandatory,blocker
 
-**Goal.** Backend and frontend agree on every endpoint, JSON shape and error format BEFORE coding, and the open rule decisions are settled and written down.
+**Goal.** The API contract is already written (docs/api-sprint-2.md, with Java records and TypeScript interfaces for every endpoint, error format and the decisions D1 to D10). The team only reads it, fixes what it disagrees with, and merges it before anything else.
 
 **Steps**
-1. Read the 'Decisions' section of docs/sprint-2.md together. For each decision D1..D10: accept it, or change it and edit the file in the same PR.
-2. Create `docs/api-sprint-2.md`. For each endpoint write: method + URL, who may call it, request JSON, success JSON, error JSON. Endpoints: `GET /api/leave-types`, `POST /api/requests`, `GET /api/requests/mine`, `POST /api/requests/{id}/cancel`, `GET /api/manager/requests?status=`, `POST /api/manager/requests/{id}/approve`, `POST /api/manager/requests/{id}/reject`, `GET /api/team/absences?from=&to=`, `GET /api/notifications`, `POST /api/notifications/{id}/read`.
-3. Fix the error format. Rule violation = HTTP 422 with `{ "code": "RULE_VIOLATION", "rule": "NOTICE_PERIOD", "message": "...", "requestId": 42 }`. Coverage alert at approval = HTTP 409 with `{ "code": "COVERAGE_ALERT", "days": [ { "date": "2027-07-28", "present": 3, "required": 4 } ] }`.
-4. Decide the Java names of the DTO records and the matching TypeScript interfaces in the same table, so both sides can start from the doc.
-5. Backend-1 and Frontend-1 review the doc; merge it before anything else in Sprint 2 is merged.
-6. Confirm the one new dependency in D9 (Testcontainers, test scope only) because AGENTS.md says to ask before adding a library.
-7. Agree the five handoffs H1..H5 and their deadlines (docs/sprint-2.md section 3). Anything not on that list must not wait for another person.
+1. Infra opens one PR that adds `docs/api-sprint-2.md` (file provided with this plan) and merges it after a quick review.
+2. Everyone reads sections 1 to 3 (20 min). Backend-1 and Frontend-1 read all of it and check it against what they plan to build.
+3. Go through decisions D1 to D10 and the four questions in docs/sprint-2.md section 9 (15 min). If you disagree, edit the file in the same PR; otherwise write 'accepted' in the PR.
+4. Answer the Testcontainers question (D9): yes or no. If no, tell Infra today, because S2-03 changes.
+5. Agree the handoffs H1 to H6 and their deadlines (docs/sprint-2.md section 3). Anything not on that list must not wait for another person.
 
 **Done when**
 - [ ] docs/api-sprint-2.md merged
-- [ ] Every endpoint has request, response and error examples
-- [ ] D1..D10 are accepted or edited
-- [ ] Team agreed on the Testcontainers dependency (yes/no)
+- [ ] Decisions D1 to D10 accepted or edited
+- [ ] Testcontainers answered
+- [ ] Handoffs H1 to H6 agreed
 
 **Learn first.** REST status codes: 400 invalid input, 403 forbidden, 404 not found, 409 conflict with current state, 422 well-formed but refused by a business rule.
 
-**Pitfalls.** inventing a field name on one side only; two error shapes for the same case.
+**Pitfalls.** changing a field name in code without changing the file first; two error shapes for the same case.
 
 ### S2-03 - Integration-test harness: Testcontainers, fixed Clock, test data
 **Area:** Quality | **Owner:** Infra | **Estimate:** 5 h | **Depends on:** S2-02 | **Planned:** Tue 1 Dec | **Tags:** mandatory,blocker
@@ -247,7 +245,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 **Integrate with (does not block):** rebase on S2-01 when it is merged (controllers move package)
 
 **Steps**
-1. Add `active` to `AppUser` (column already in the migration, no new migration needed) and to `UserDto`, `UserUpdateRequest` (or a dedicated `PATCH /api/hr/users/{id}/active`). Mirror it in `types.ts`.
+1. Add `active` to `AppUser` (column already in the migration, no new migration needed) and to `UserDto`, `UserUpdateRequest` (and the dedicated `PATCH /api/hr/users/{id}/active` with body `{ "active": false }` (contract #13)). Mirror it in `types.ts`.
 2. `AppUserDetailsService`: build the `UserDetails` with `.disabled(!user.isActive())`. A deactivated user cannot log in (the login returns 401).
 3. Rule 'one manager per team': creating or updating a user to MANAGER for a team that already has an active MANAGER returns 409 with a clear message.
 4. Rule 'last HR': you cannot deactivate, delete, or change the role of the last active HR user (409).
@@ -358,7 +356,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 3. Build the `RequestContext` (type policy from `leave_types`, today from the injected `Clock`, balance from the user, the user's active ranges from the repository, justification flags) and call `RuleChecker.check`.
 4. If any BLOCKING violation: save the request with status REJECTED, `rejection_rule` = first violated code, write one `conflict_log` row per violation, write an audit log row (CREATE with details). Return a RESULT object to the controller. Do NOT throw an exception from inside the transaction (a runtime exception rolls the transaction back and the REJECTED row would disappear).
 5. If no blocking violation: save as PENDING, audit CREATE, and call `NotificationService.requestReceived(request)` (interface only for now; S2-12 implements it). Do not compute coverage here: the manager is alerted at decision time (D3).
-6. `POST /api/requests`: 201 with the DTO on success; 422 with `{code, rule, message, requestId}` when rejected (the controller maps the result). Use `@Valid` for the body.
+6. `POST /api/requests`: 201 with the DTO on success; 422 with `RuleViolationError` (`rule`, `message`, `requestId`, `violations`) when rejected (the controller maps the result). Use `@Valid` for the body.
 7. Persist `justification_provided` and `justification_ref` exactly as sent. The reference is never logged.
 8. Unit tests with Mockito for each branch + integration tests for Scenario 3 first half: Paul 9 days with balance 5 is saved REJECTED/INSUFFICIENT_BALANCE; Léa 12-16 Aug while 9-13 Aug is PENDING is REJECTED/OVERLAP; both have a conflict_log row.
 9. Add `AuditService.record(actorId, action, entityType, entityId, targetUserId, details)` if it does not exist yet; it is also used by S2-10 and S2-11.
@@ -382,7 +380,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 **Integrate with (does not block):** S2-05/S2-06 for the coverage alerts in the inbox: call `CoverageCalculator` through the published signature (H3) and use a stub until it is merged
 
 **Steps**
-1. Visibility mappers first: `LeaveRequestMapper.toDto(request, viewer)`: `justificationRef` is filled only when the viewer is HR, MANAGER of the requester's team, or the requester themselves (D6); null for everybody else. `TeamAbsenceMapper`: colleagues get `typeCode = null` for confidential types (shown as 'Absent'), manager and HR get the real type (`leave_types.is_confidential`). One place each, with unit tests: colleague sees null, manager and HR see the reference.
+1. Visibility mappers first: `LeaveRequestMapper.toDto(request, viewer)`: `justificationRef` is filled only when the viewer is HR, MANAGER of the requester's team, or the requester themselves (D6); null for everybody else. `TeamAbsenceMapper`: colleagues get `typeCode = "ABSENT"` for confidential types (shown as 'Absent'), manager and HR get the real type (`leave_types.is_confidential`). One place each, with unit tests: colleague sees null, manager and HR see the reference.
 2. `GET /api/leave-types` (any authenticated user): code, label, `requiresJustification`, `noticeDays`, `maxConsecutiveWorkingDays`, `deductsBalance`. The form uses it to show the right fields.
 3. `GET /api/requests/mine?status=`: the caller's requests, newest first, with `rejectionRule` and `decisionComment`.
 4. `GET /api/manager/requests?status=PENDING`: for a MANAGER, the requests of their own team (not their own requests). For HR, the requests submitted by managers (HR approves those) plus, optionally, all pending ones. Each item includes `coverageAlerts` computed live with `CoverageCalculator` (this is how the manager is 'alerted for 28, 29, 30 Jul').
@@ -390,6 +388,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 6. `GET /api/requests/{id}`: allowed for the requester, their team manager, HR; anyone else gets 404 (not 403, so existence is not leaked).
 7. Security rules: add the new URL patterns to `SecurityConfig` (`/api/manager/**` is already protected). Keep default-deny for everything else.
 8. Tests with the S2-03 harness: manager of team A sees nothing of team B; employee cannot call the inbox.
+9. Extend `MeDto` with `paidLeaveBalance` (null for HR) and `UserDto` is handled in S2-04; fix every `new MeDto(...)` call and test. Frontend-1 uses the field from the mock until this is merged.
 
 **Done when**
 - [ ] Visibility mappers tested (colleague null, manager/HR see reference)
@@ -414,7 +413,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 2. In ONE transaction: load the request with `findByIdForUpdate` (pessimistic lock). If status is not PENDING: 409 (someone else decided first).
 3. Authorization in the service, not only in `SecurityConfig`: the caller is the MANAGER of the requester's team, or HR. Nobody approves their own request (RuleCode `SELF_APPROVAL`, 403 with a clear message). A manager's own request can only be approved by HR (Scenario 4: Nadia cannot, Omar can).
 4. Re-run the balance rule at approval time (two PENDING requests may together exceed the balance, because deduction happens at approval). If it fails: 409 with rule INSUFFICIENT_BALANCE; the manager can reject.
-5. Re-compute coverage with approved absences. If at least one day is below the minimum and `coverageConfirmed` is false: 409 `COVERAGE_ALERT` with the days (present/required). If true: set `coverage_override_by` to the caller. Never approve silently.
+5. Re-compute coverage with approved absences. If at least one day is below the minimum and `coverageConfirmed` is false: 409 `CoverageAlertError` (`rule: "MIN_COVERAGE"`, `days` with present/required). If true: set `coverage_override_by` to the caller. Never approve silently.
 6. On approval: status APPROVED, `decided_by`, `decided_at`; insert one `absence_days` row per WORKING day (type code included); if the type deducts balance, subtract `workingDays` from `users.paid_leave_balance` and store the same number in `balance_deducted_days`; audit APPROVE; `NotificationService.decisionMade`.
 7. On rejection: status REJECTED, comment saved, audit REJECT, notification. No balance change, no absence days.
 8. Tests: Léa 9-13 Aug approved by Nadia -> 4 days, balance 6, 4 `absence_days` rows (13 Aug missing); Nadia approving Nadia -> 403; Omar approving Nadia -> OK; Sonia's request first call 409 alert, second call with `coverageConfirmed: true` approved.
@@ -513,7 +512,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 1. Rule for the whole sprint: whoever creates an endpoint adds its row to the role matrix test in the same PR. This task completes the missing rows and adds the cross-team tests.
 2. Extend the style of `SecurityRulesTest` (`@WebMvcTest`, mocked services) with a table-driven test: for each new URL and method, expected status for anonymous (401), EMPLOYEE, MANAGER, HR.
 3. CSRF: every POST without the token returns 403, with `csrf()` it passes the security layer.
-4. Integration tests (S2-03 harness) for data-level security: employee A cannot read, cancel or approve employee B's request; manager of team A cannot approve a request of team B (404); a colleague's `TeamAbsenceDto` has `typeCode = null` for SICK and no `justificationRef` anywhere.
+4. Integration tests (S2-03 harness) for data-level security: employee A cannot read, cancel or approve employee B's request; manager of team A cannot approve a request of team B (404); a colleague's `TeamAbsenceDto` has `typeCode = "ABSENT"` for SICK and no `justificationRef` anywhere.
 5. Add the new endpoints to the security table in `docs/` (or README) so the matrix is documented.
 
 **Done when**
@@ -559,7 +558,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 2. Paul asks PAID Mon 9 - Fri 20 Aug (9 working days): REJECTED with rule INSUFFICIENT_BALANCE and message containing 5 and 9; a `conflict_log` row exists.
 3. Léa has PENDING 9-13 Aug, then asks Thu 12 - Mon 16 Aug: REJECTED with OVERLAP.
 4. Karim asks PAID Mon 26 - Fri 30 Jul; Nadia approves (no alert: 4 present). Sonia asks Wed 28 Jul - Mon 2 Aug (4 working days, PENDING). The manager inbox item for Sonia has `coverageAlerts` for 28, 29, 30 Jul with present 3 / required 4 and NOT 2 Aug.
-5. Nadia's first approve call returns 409 COVERAGE_ALERT with those three days. The second call with `coverageConfirmed: true` returns 200: APPROVED, Sonia's balance 12 -> 8, `coverage_override_by` = Nadia.
+5. Nadia's first approve call returns 409 MIN_COVERAGE with those three days. The second call with `coverageConfirmed: true` returns 200: APPROVED, Sonia's balance 12 -> 8, `coverage_override_by` = Nadia.
 
 **Done when**
 - [ ] Test passes in CI
@@ -605,7 +604,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 3. Declare every new HTML file in `rollupOptions.input` in `vite.config.ts`. Run `pnpm build` and check the three files appear in the output.
 4. `layout/nav.ts`: today it only has HR items. Add items per role: EMPLOYEE (Nouvelle demande, Mes demandes), MANAGER (the same + Validation), HR (existing + Validation). Role comes from `session.ts`.
 5. Server side: `SecurityConfig` must allow `/employee/**` for EMPLOYEE and MANAGER, `/manager/**` for MANAGER and HR (already there). Add the `/employee/**` rule in a small backend PR with a test.
-6. Home page (`main.ts`): show 'Bonjour <name>', the paid leave balance (from `/api/auth/me` if `MeDto` has it, else add it to `MeDto` and `types.ts`), and links to the pages of the role. Count of pending requests for managers comes in S2-22.
+6. Home page (`main.ts`): show 'Bonjour <name>', the paid leave balance (from `/api/auth/me`, field `paidLeaveBalance`, added by S2-09; mock until then), and links to the pages of the role. Count of pending requests for managers comes in S2-22.
 7. Add the new pages to `docs/frontend-components.md` only if you create a shared component.
 
 **Done when**
@@ -626,9 +625,9 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 
 **Steps**
 1. Frontend-1 and Frontend-2 do this together on one screen (screen share), so neither waits for the other. One PR, merged by Tue 12:00.
-2. In `src/api/types.ts` add every interface of docs/api-sprint-2.md: `LeaveType`, `LeaveRequestCreate`, `LeaveRequest`, `CoverageDay`, `TeamAbsence`, `Notification`, `RequestStatus`.
+2. In `src/api/types.ts` add every interface of docs/api-sprint-2.md section 2 exactly as written: `LeaveTypeDto`, `LeaveRequestCreate`, `LeaveRequestDto`, `InboxItemDto`, `CoverageDayDto`, `ViolationDto`, `ApproveRequest`, `RejectRequest`, `TeamAbsenceDto`, `NotificationDto`, `NotificationPayload`. Reuse the EXISTING `LeaveStatus` and `LeaveType` unions (do not create `RequestStatus` or a second `LeaveType`). Extend the existing `ApiError` with the optional fields `requestId`, `violations`, `days`; add `paidLeaveBalance` to `MeDto` and `active` to `UserDto`.
 3. Create the API modules, split by owner so that nobody edits the other's file afterwards: `api/leaveTypes.ts`, `api/requests.ts` (createRequest, myRequests, cancelRequest, teamAbsences) and `api/notifications.ts` belong to Frontend-1's pages; `api/inbox.ts` (inbox, approve, reject) belongs to Frontend-2's page. All go through `client.ts`.
-4. Write `ruleMessage(error: unknown): string` that reads `ApiException.body` (`code`, `rule`, `message`) and returns French text. Describe it in docs/frontend-components.md.
+4. Write `ruleMessage(error: unknown): string` that reads `ApiException.body` (`rule`, `message`, `violations`) and returns French text. Describe it in docs/frontend-components.md.
 5. Mock switch: when `import.meta.env.VITE_MOCK === 'true'` each function returns a fixture, so both frontends work without the backend. Remove the switch in S2-24 if unused.
 6. `pnpm run typecheck` passes in strict mode with no `any`.
 
@@ -703,7 +702,7 @@ Verification (scheduled after the merges they test): S2-14..S2-17 -> S2-24 -> S2
 1. Own the status badge component (`components/statusBadge.ts`) and document it; Frontend-1 does not need it (the form has no status).
 2. Page `manager/inbox.html` + `pages/inbox.ts`: list of PENDING requests of the team (HR sees manager requests). Row: employee, type, dates, working days, submitted date. A detail panel or dialog shows the justification reference when present (the server only sends it to the right roles).
 3. If the item has `coverageAlerts`, show a visible warning banner on the row: 'Sous l'effectif minimum : 28/07 (3/4), 29/07 (3/4), 30/07 (3/4)'.
-4. Approve button: call `approve(id, false)`. On 409 `COVERAGE_ALERT` open a dialog listing the days and numbers with the buttons 'Annuler' and 'Confirmer malgré l'alerte'. Confirm calls `approve(id, true)`.
+4. Approve button: call `approve(id, false)`. On 409 with `rule === "MIN_COVERAGE"` open a dialog listing the days and numbers with the buttons 'Annuler' and 'Confirmer malgré l'alerte'. Confirm calls `approve(id, true)`.
 5. On 409 for a balance or a status change show the message and refresh the list.
 6. Reject button opens a dialog with a required comment (max 300 characters, counter). Call `reject`.
 7. The inbox shows a count badge in the nav if there are pending requests (reuse the inbox call).
