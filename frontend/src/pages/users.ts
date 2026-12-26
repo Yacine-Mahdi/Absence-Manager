@@ -4,7 +4,7 @@ import { me } from "../api/auth";
 import { api, ApiException, csrfToken } from "../api/client";
 import { listTeams } from "../api/teams";
 import type { Role, TeamDto, UserDto, UserUpdateRequest } from "../api/types";
-import { createUser, deleteUser, listUsers, updateUser } from "../api/users";
+import { createUser, deleteUser, listUsers, setUserActive, updateUser } from "../api/users";
 import { confirmDialog } from "../components/confirm-dialog";
 import { clearFormError, errorMessage, showFormError } from "../components/form-error";
 import { showToast } from "../components/toast";
@@ -91,13 +91,43 @@ async function start(app: HTMLElement): Promise<void> {
           remove.disabled = false;
         }
       });
+      const activeToggle = el("button", {
+        className: entry.active ? "users__toggle" : "users__toggle users__toggle--off",
+        text: entry.active ? "Actif" : "Inactif",
+        attrs: {
+          type: "button",
+          role: "switch",
+          "aria-checked": String(entry.active),
+          "aria-label": `Activer ou désactiver ${entry.fullName}`,
+        },
+      });
+      activeToggle.addEventListener("click", async () => {
+        const nextActive = !entry.active;
+        const confirmed = await confirmDialog(
+          nextActive
+            ? `Réactiver « ${entry.fullName} » ?`
+            : `Désactiver « ${entry.fullName} » ? Il ne pourra plus se connecter.`,
+          { confirmLabel: nextActive ? "Réactiver" : "Désactiver" },
+        );
+        if (!confirmed) return;
+
+        activeToggle.disabled = true;
+        try {
+          await setUserActive(entry.id, { active: nextActive });
+          showToast(nextActive ? "Utilisateur réactivé" : "Utilisateur désactivé", "success");
+          await load();
+        } catch (error: unknown) {
+          showToast(errorMessage(error), "error");
+          activeToggle.disabled = false;
+        }
+      });
       const actions = el("div", { className: "users__actions" });
       actions.append(edit, remove);
       const teamName = entry.teamId === null ? "—" : teamNames.get(entry.teamId) ?? "Équipe inconnue";
       for (const value of [
         entry.fullName, entry.email, roleBadge, teamName,
         numberFormat.format(entry.paidLeaveBalance), `${entry.seniorityYears} an(s)`,
-        entry.active ? "Oui" : "Non", actions,
+        activeToggle, actions,
       ]) {
         const cell = row.insertCell();
         cell.className = value === actions ? "table__cell table__cell--actions" : "table__cell";
@@ -274,7 +304,8 @@ function openUserDialog(user: UserDto | null, teams: TeamDto[], onSaved: () => P
       showToast(user ? "Utilisateur modifié" : "Utilisateur créé", "success");
       await onSaved();
     } catch (error: unknown) {
-      if (error instanceof ApiException && error.status === 409) {
+      if (error instanceof ApiException && error.status === 409
+          && error.body.message.toLowerCase().includes("email")) {
         emailError.textContent = "Cette adresse email est déjà utilisée.";
         email.setAttribute("aria-invalid", "true");
         email.focus();

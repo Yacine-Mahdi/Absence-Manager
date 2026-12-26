@@ -88,3 +88,8 @@ export interface HolidayRequest {
   date: string;
   label: string;
 }
+
+/** Java: web/dto/UserActiveRequest */
+export interface UserActiveRequest {
+  active: boolean;
+}
