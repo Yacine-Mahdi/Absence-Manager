@@ -7,6 +7,8 @@ export interface NavItem {
 }
 
 const ALL_ROLES: readonly Role[] = ["EMPLOYEE", "MANAGER", "HR"];
+const EMPLOYEE_AND_MANAGER: readonly Role[] = ["EMPLOYEE", "MANAGER"];
+const MANAGER_AND_HR: readonly Role[] = ["MANAGER", "HR"];
 const HR_ONLY: readonly Role[] = ["HR"];
 
 /**
@@ -16,8 +18,10 @@ const HR_ONLY: readonly Role[] = ["HR"];
  */
 export const navItems: readonly NavItem[] = [
   { label: "Accueil", href: "/", roles: ALL_ROLES },
+  { label: "Nouvelle demande", href: "/employee/new-request.html", roles: EMPLOYEE_AND_MANAGER },
+  { label: "Mes demandes", href: "/employee/my-requests.html", roles: EMPLOYEE_AND_MANAGER },
+  { label: "Validation", href: "/manager/inbox.html", roles: MANAGER_AND_HR },
   { label: "Équipes", href: "/hr/teams.html", roles: HR_ONLY },
   { label: "Utilisateurs", href: "/hr/users.html", roles: HR_ONLY },
   { label: "Jours fériés", href: "/hr/holidays.html", roles: HR_ONLY },
- 
 ];

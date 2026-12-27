@@ -396,6 +396,24 @@ class SecurityRulesTest {
                 .andExpect(status().is(expectedStatus));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "EMPLOYEE, allowed",
+            "MANAGER, allowed",
+            "HR, denied"
+    })
+    void employeeNewRequestPageAccessByRole(String role, String access) throws Exception {
+        var result = mockMvc.perform(get("/employee/new-request.html").with(user("test").roles(role)));
+        if ("denied".equals(access)) {
+            result.andExpect(status().isForbidden())
+                    .andExpect(forwardedUrl("/access-denied.html"));
+        } else {
+            result.andExpect(status().is(org.hamcrest.Matchers.not(403)));
+            result.andExpect(status().is(org.hamcrest.Matchers.anyOf(
+                    org.hamcrest.Matchers.is(200), org.hamcrest.Matchers.is(404))));
+        }
+    }
+
     @RestController
     static class ManagerTestController {
 
