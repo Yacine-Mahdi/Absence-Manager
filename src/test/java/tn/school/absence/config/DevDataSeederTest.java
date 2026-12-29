@@ -22,11 +22,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import tn.school.absence.entity.AbsenceDay;
 import tn.school.absence.entity.AppUser;
 import tn.school.absence.entity.Holiday;
+import tn.school.absence.entity.LeaveRequest;
+import tn.school.absence.entity.RequestStatus;
 import tn.school.absence.entity.Role;
 import tn.school.absence.entity.Team;
+import tn.school.absence.repository.AbsenceDayRepository;
 import tn.school.absence.repository.HolidayRepository;
+import tn.school.absence.repository.LeaveRequestRepository;
 import tn.school.absence.repository.TeamRepository;
 import tn.school.absence.repository.UserRepository;
 
@@ -39,10 +44,12 @@ class DevDataSeederTest {
     @Mock UserRepository users;
     @Mock TeamRepository teams;
     @Mock HolidayRepository holidays;
+    @Mock LeaveRequestRepository requests;
+    @Mock AbsenceDayRepository absenceDays;
     private final PasswordEncoder encoder = new BCryptPasswordEncoder();
 
     private DevDataSeeder seeder() {
-        return new DevDataSeeder(users, teams, holidays, encoder, CLOCK);
+        return new DevDataSeeder(users, teams, holidays, requests, absenceDays, encoder, CLOCK);
     }
 
     @Test
@@ -54,6 +61,7 @@ class DevDataSeederTest {
         verify(teams, never()).save(any());
         verify(users, never()).save(any());
         verify(holidays, never()).save(any());
+        verify(requests, never()).save(any());
     }
 
     @Test
@@ -66,6 +74,7 @@ class DevDataSeederTest {
         verify(teams, never()).save(any());
         verify(users, never()).save(any());
         verify(holidays, never()).save(any());
+        verify(requests, never()).save(any());
     }
 
     @Test
@@ -73,6 +82,8 @@ class DevDataSeederTest {
         when(users.count()).thenReturn(1L);
         when(users.findByEmail(BootstrapAdmin.ADMIN_EMAIL)).thenReturn(Optional.of(new AppUser()));
         when(teams.save(any(Team.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(users.save(any(AppUser.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(requests.save(any(LeaveRequest.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         seeder().run();
 
@@ -106,5 +117,31 @@ class DevDataSeederTest {
         verify(holidays, times(2)).save(savedHolidays.capture());
         assertEquals(List.of(LocalDate.of(2027, 7, 25), LocalDate.of(2027, 8, 13)),
             savedHolidays.getAllValues().stream().map(Holiday::getHolidayDate).toList());
+
+        ArgumentCaptor<LeaveRequest> savedRequests = ArgumentCaptor.forClass(LeaveRequest.class);
+        verify(requests, times(2)).save(savedRequests.capture());
+        LeaveRequest karim = savedRequests.getAllValues().get(0);
+        LeaveRequest paul = savedRequests.getAllValues().get(1);
+        assertEquals("karim@company.tn", karim.getUser().getEmail());
+        assertEquals(LocalDate.of(2026, 8, 10), karim.getStartDate());
+        assertEquals(LocalDate.of(2026, 8, 14), karim.getEndDate());
+        assertEquals("paul@company.tn", paul.getUser().getEmail());
+        assertEquals(LocalDate.of(2026, 8, 17), paul.getStartDate());
+        assertEquals(LocalDate.of(2026, 8, 21), paul.getEndDate());
+        savedRequests.getAllValues().forEach(r -> {
+            assertEquals("PAID", r.getTypeCode());
+            assertEquals(RequestStatus.APPROVED, r.getStatus());
+            assertEquals(5, r.getWorkingDays());
+            assertEquals("nadia@company.tn", r.getDecidedBy().getEmail());
+        });
+
+        ArgumentCaptor<AbsenceDay> savedDays = ArgumentCaptor.forClass(AbsenceDay.class);
+        verify(absenceDays, times(10)).save(savedDays.capture());
+        assertEquals(LocalDate.of(2026, 8, 10), savedDays.getAllValues().get(0).getId().day());
+        assertEquals(LocalDate.of(2026, 8, 21), savedDays.getAllValues().get(9).getId().day());
+
+        // Historic leaves must not touch the current balances of docs/scenarios.md.
+        assertEquals("20", karim.getUser().getPaidLeaveBalance().toPlainString());
+        assertEquals("5", paul.getUser().getPaidLeaveBalance().toPlainString());
     }
 }
