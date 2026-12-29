@@ -9,15 +9,19 @@ export type LeaveStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
 export interface ApiError {
   rule?: string | null;
   message: string;
+  requestId?: number;
+  violations?: ViolationDto[];
+  days?: CoverageDayDto[];
 }
 
-/** Java: web/dto/MeDto */
+/** Java: web/dto/MeDto (`paidLeaveBalance` added by S2-09, null for HR) */
 export interface MeDto {
   id: number;
   email: string;
   fullName: string;
   role: Role;
   teamId: number | null;
+  paidLeaveBalance: number | null;
 }
 
 /** Java: web/dto/TeamDto */
@@ -87,6 +91,107 @@ export interface HolidayDto {
 export interface HolidayRequest {
   date: string;
   label: string;
+}
+
+// S2-19 DTOs (docs/api-sprint-2.md section 2)
+
+/** Java: web/dto/ViolationDto */
+export interface ViolationDto {
+  rule: string;
+  message: string;
+}
+
+/** Java: web/dto/CoverageDayDto */
+export interface CoverageDayDto {
+  date: string;
+  present: number;
+  required: number;
+}
+
+/** Java: web/dto/LeaveTypeDto (NOT the LeaveType union) */
+export interface LeaveTypeDto {
+  code: LeaveType;
+  deductsBalance: boolean;
+  requiresJustification: boolean;
+  noticeDays: number;
+  maxConsecutiveWorkingDays: number | null;
+  confidential: boolean;
+}
+
+/** Java: web/dto/LeaveRequestCreate */
+export interface LeaveRequestCreate {
+  typeCode: LeaveType;
+  startDate: string;
+  endDate: string;
+  justificationProvided: boolean;
+  justificationRef: string | null;
+}
+
+/** Java: web/dto/LeaveRequestDto */
+export interface LeaveRequestDto {
+  id: number;
+  userId: number;
+  userFullName: string;
+  typeCode: LeaveType;
+  startDate: string;
+  endDate: string;
+  workingDays: number;
+  status: LeaveStatus;
+  rejectionRule: string | null;
+  decisionComment: string | null;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  submittedAt: string;
+  justificationProvided: boolean;
+  justificationRef: string | null;
+}
+
+/** Java: web/dto/InboxItemDto */
+export interface InboxItemDto {
+  request: LeaveRequestDto;
+  coverageAlerts: CoverageDayDto[];
+}
+
+/** Java: web/dto/ApproveRequest */
+export interface ApproveRequest {
+  coverageConfirmed: boolean;
+}
+
+/** Java: web/dto/RejectRequest */
+export interface RejectRequest {
+  comment: string;
+}
+
+/** Java: web/dto/TeamAbsenceDto */
+export interface TeamAbsenceDto {
+  requestId: number;
+  userId: number;
+  userFullName: string;
+  day: string;
+  typeCode: LeaveType;
+  status: LeaveStatus;
+}
+
+export type NotificationType = "REQUEST_RECEIVED" | "DECISION_MADE" | "REQUEST_CANCELLED";
+
+/** Java: web/dto/NotificationDto (type/payload narrowed per contract section 2) */
+export interface NotificationDto {
+  id: number;
+  type: NotificationType;
+  payload: NotificationPayload;
+  createdAt: string;
+  readAt: string | null;
+}
+
+/** Shape of the JSON `payload` column in NotificationDto (docs/api-sprint-2.md section 2). */
+export interface NotificationPayload {
+  requestId: number;
+  employeeName: string;
+  typeCode: LeaveType;
+  startDate: string;
+  endDate: string;
+  status?: LeaveStatus;
+  comment?: string;
 }
 
 /** Java: web/dto/UserActiveRequest */

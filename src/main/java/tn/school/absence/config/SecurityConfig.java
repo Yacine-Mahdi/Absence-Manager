@@ -38,7 +38,9 @@ public class SecurityConfig {
                 .requestMatchers("/api/manager/**").hasAnyRole("MANAGER", "HR")
                 .requestMatchers("/hr/**").hasRole("HR")
                 .requestMatchers("/manager/**").hasAnyRole("MANAGER", "HR")
-                .requestMatchers("/api/holidays").authenticated()
+                .requestMatchers("/employee/**").hasAnyRole("EMPLOYEE", "MANAGER")
+                .requestMatchers("/api/requests/mine").hasAnyRole("EMPLOYEE", "MANAGER")
+                .requestMatchers("/api/leave-types", "/api/requests/**", "/api/team/absences", "/api/holidays").authenticated()
                 .anyRequest().authenticated())
             // The login page is static HTML. The JS posts to /login and reads the status code.
             .formLogin(f -> f

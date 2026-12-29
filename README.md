@@ -239,6 +239,23 @@ Then open http://localhost:8080. Before submission, commit the built `src/main/r
 
 **Settings** live in `src/main/resources/application.yml`. Defaults work for local Docker. To override one, set an environment variable (for example `DB_URL`, `DB_USER`, `DB_PASSWORD`, `ADMIN_INITIAL_PASSWORD`, `STORAGE_ENDPOINT`), or copy `.env.example` to `.env` (never commit `.env`) and put plain `KEY=VALUE` lines there: Spring now imports that file too (`spring.config.import`). The `MYSQL_*` keys only configure the MySQL container; the backend datasource uses `DB_URL`, `DB_USER` and `DB_PASSWORD`. After changing Docker credentials, run `docker compose down -v` first.
 
+### Tests
+
+`mvn test` runs every test. Classes annotated `@IntegrationTest` (in `src/test/java/.../support/`) start a throw-away MySQL 8 container with Testcontainers, apply the real Flyway migrations and use profile `test`. **Docker must be running**; `docker compose up -d` is not needed for tests. The first run downloads the `mysql:8.4` image.
+
+- Each test runs in a transaction that is rolled back, so tests never see each other's data.
+- "Today" is fixed at Tue 1 Jun 2027 (`TestClock`). Move it with `testClock.setTo(LocalDate.of(2027, 8, 2))`; it is reset before each test.
+- `TestData.seedSupportTeam()` inserts the team of `docs/scenarios.md` (Omar, Nadia, Léa, Karim, Sonia, Paul, holidays 25 Jul and 13 Aug 2027). Test users log in with `TestData.PASSWORD`.
+- File storage is `InMemoryFileStorage`, never RustFS.
+
+Run one class: `mvn test -Dtest=HarnessSmokeTest`.
+
+**Podman instead of Docker** (Fedora Silverblue/Kinoite): enable the socket once with `systemctl --user enable --now podman.socket`, then before `mvn test`:
+```bash
+export DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock
+export TESTCONTAINERS_RYUK_DISABLED=true
+```
+
 ---
 
 ## 7. Troubleshooting

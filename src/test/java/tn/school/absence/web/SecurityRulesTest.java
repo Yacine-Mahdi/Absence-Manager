@@ -4,6 +4,7 @@ package tn.school.absence.web;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -31,11 +32,15 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import tn.school.absence.config.SecurityConfig;
+import tn.school.absence.entity.AppUser;
 import tn.school.absence.entity.Role;
+import tn.school.absence.repository.UserRepository;
 import tn.school.absence.service.HolidayService;
+import tn.school.absence.service.LeaveRequestReadService;
 import tn.school.absence.service.TeamService;
 import tn.school.absence.service.UserService;
 import tn.school.absence.web.controller.HolidayController;
+import tn.school.absence.web.controller.LeaveRequestReadController;
 import tn.school.absence.web.controller.TeamController;
 import tn.school.absence.web.controller.UserController;
 import tn.school.absence.web.dto.HolidayDto;
@@ -48,7 +53,8 @@ import tn.school.absence.web.dto.UserDto;
 @WebMvcTest({
         TeamController.class,
         UserController.class,
-        HolidayController.class
+        HolidayController.class,
+        LeaveRequestReadController.class
 })
 @Import({
         SecurityConfig.class,
@@ -67,6 +73,20 @@ class SecurityRulesTest {
 
     @MockitoBean
     private HolidayService holidayService;
+
+    @MockitoBean
+    private LeaveRequestReadService leaveRequestReadService;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @org.junit.jupiter.api.BeforeEach
+    void stubViewer() {
+        AppUser viewer = new AppUser();
+        viewer.setEmail("test");
+        viewer.setRole(Role.EMPLOYEE);
+        when(userRepository.findByEmail(any())).thenReturn(java.util.Optional.of(viewer));
+    }
 
     @Test
     @WithMockUser(username = "lea@company.tn", roles = "EMPLOYEE")
@@ -434,6 +454,111 @@ class SecurityRulesTest {
                 .andExpect(status().is(expectedStatus));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "EMPLOYEE, allowed",
+            "MANAGER, allowed",
+            "HR, denied"
+    })
+    void employeeNewRequestPageAccessByRole(String role, String access) throws Exception {
+        var result = mockMvc.perform(get("/employee/new-request.html").with(user("test").roles(role)));
+        if ("denied".equals(access)) {
+            result.andExpect(status().isForbidden())
+                    .andExpect(forwardedUrl("/access-denied.html"));
+        } else {
+            result.andExpect(status().is(org.hamcrest.Matchers.not(403)));
+            result.andExpect(status().is(org.hamcrest.Matchers.anyOf(
+                    org.hamcrest.Matchers.is(200), org.hamcrest.Matchers.is(404))));
+        }
+    }
+
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 200",
+            "MANAGER, 200",
+            "HR, 200"
+    })
+    void getLeaveTypes_requiresAuthentication(String role, int expectedStatus) throws Exception {
+        when(leaveRequestReadService.leaveTypes()).thenReturn(List.of());
+
+        MockHttpServletRequestBuilder request = get("/api/leave-types");
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+        mockMvc.perform(request).andExpect(status().is(expectedStatus));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 200",
+            "MANAGER, 200",
+            "HR, 403"
+    })
+    void getMyRequests_accessDependsOnRole(String role, int expectedStatus) throws Exception {
+        when(leaveRequestReadService.myRequests(any(), any())).thenReturn(List.of());
+
+        MockHttpServletRequestBuilder request = get("/api/requests/mine");
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+        mockMvc.perform(request).andExpect(status().is(expectedStatus));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 403",
+            "MANAGER, 200",
+            "HR, 200"
+    })
+    void getManagerInbox_accessDependsOnRole(String role, int expectedStatus) throws Exception {
+        when(leaveRequestReadService.inbox(any(), any())).thenReturn(List.of());
+
+        MockHttpServletRequestBuilder request = get("/api/manager/requests");
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+        mockMvc.perform(request).andExpect(status().is(expectedStatus));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 200",
+            "MANAGER, 200",
+            "HR, 200"
+    })
+    void getTeamAbsences_requiresAuthentication(String role, int expectedStatus) throws Exception {
+        when(leaveRequestReadService.teamAbsences(any(), any(), any(), any())).thenReturn(List.of());
+
+        MockHttpServletRequestBuilder request = get("/api/team/absences")
+                .param("from", "2027-05-01")
+                .param("to", "2027-05-31");
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+        mockMvc.perform(request).andExpect(status().is(expectedStatus));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 200",
+            "MANAGER, 200",
+            "HR, 200"
+    })
+    void getRequestById_requiresAuthentication(String role, int expectedStatus) throws Exception {
+        when(leaveRequestReadService.get(any(), any())).thenReturn(null);
+
+        MockHttpServletRequestBuilder request = get("/api/requests/7");
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+        mockMvc.perform(request).andExpect(status().is(expectedStatus));
+    }
     @RestController
     static class ManagerTestController {
 
