@@ -14,6 +14,8 @@ All of them set text with `textContent`, so they are safe with API and user data
 | `showToast()` | `frontend/src/components/toast.ts` | short success/error message after an action |
 | `showFormError()`, `clearFormError()` | `frontend/src/components/form-error.ts` | server error shown at the top of a form |
 | `errorMessage()` | `frontend/src/components/form-error.ts` | turn any caught error into a readable sentence |
+| `ruleMessage()` | `frontend/src/components/form-error.ts` | French message for a business-rule error (422/409/403), using `rule`, `message`, `violations` |
+| `showFormErrorMessage()` | `frontend/src/components/form-error.ts` | show an already-built message in the shared form error box |
 | `.table` classes | `frontend/src/styles/components.css` | every data table (Teams, Users, Holidays...) |
 
 When you add a shared component, add a row and an example here in the same PR.
@@ -111,6 +113,37 @@ form.addEventListener("submit", async (event) => {
 - A message under one field (e.g. duplicate email in S1-17): set the text of that field's
   `.form-field__error` yourself with `textContent`.
 - 401 is not shown: `client.ts` already sends the user to the login page.
+
+## `ruleMessage(error)` and `showFormErrorMessage(form, message, rule?)`: business-rule errors
+
+```ts
+import { ApiException } from "../api/client";
+import { ruleMessage, showFormErrorMessage } from "../components/form-error";
+
+try {
+  await createRequest(payload);
+} catch (e) {
+  if (e instanceof ApiException && e.status === 422) {
+    const refusal = ruleMessage(e).trim();
+    const refusalSentence = /[.!?]$/.test(refusal) ? refusal : `${refusal}.`;
+    // e.g. "Solde insuffisant : 5 jours disponibles, 9 demandés. La demande refusée est enregistrée dans Mes demandes."
+    showFormErrorMessage(form, `${refusalSentence} La demande refusée est enregistrée dans Mes demandes.`, e.body.rule ?? null);
+  } else {
+    showFormError(form, e);
+  }
+}
+```
+
+- `ruleMessage(error)` takes `unknown` and narrows with `instanceof ApiException`; non-API errors fall back to `errorMessage(error)`.
+- Order: non-blank backend `body.message` (whitespace-only ignored) first, then the first non-blank `body.violations[].message`,
+  then a French fallback for `NOTICE_PERIOD`, `MAX_DURATION`, `INSUFFICIENT_BALANCE`, `OVERLAP`, `MISSING_JUSTIFICATION`,
+  `MIN_COVERAGE` and `SELF_APPROVAL`, then `errorMessage(error)` (French 403 / network message, else the generic sentence).
+- Unlike `errorMessage(error)` (which replaces every 403 with "Vous n'avez pas le droit de faire cette action."), `ruleMessage`
+  keeps the server's `message` on 403 so `SELF_APPROVAL` shows "Un manager ne peut pas valider sa propre demande".
+- Pages never parse `ApiException.body` themselves to build a message: use `ruleMessage(e)` and pass the result to
+  `showFormErrorMessage(form, text, rule)` (or `showFormError(form, e)` for non-rule errors).
+- `showFormErrorMessage` writes text with `textContent` into the same single `.form-error` box (`role="alert"`, `data-rule` set/cleared),
+  so pages never build their own error markup or parse `ApiException.body` for display.
 
 ## Table classes
 
