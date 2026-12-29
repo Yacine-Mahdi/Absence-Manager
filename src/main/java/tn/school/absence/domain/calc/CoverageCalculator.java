@@ -1,41 +1,39 @@
 package tn.school.absence.domain.calc;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.ArrayList;
 import java.util.Set;
 
-public class CoverageCalculator {
+/**
+ * Forecasts coverage on working days supplied by the caller.
+ * In Scenario 3, a team of five with a minimum of four would have three present on
+ * 28–30 July 2027 if Sonia joins Karim on leave, and four present on 2 August.
+ */
+public final class CoverageCalculator {
 
-    private final WorkingDayCalculator workingDayCalculator;
-    public CoverageCalculator(WorkingDayCalculator calc){
-        this.workingDayCalculator=calc;
-    }
-    public int presentCount(int teamSize,int absentOnDay){
-        return teamSize-absentOnDay;
-    }
-
-
-    private int absentCountOn(Map<String,Set<LocalDate>> existingAbsences,LocalDate date){
-        int count = 0;
-        for (Set<LocalDate> dates: existingAbsences.values()) {
-            if (dates != null && dates.contains(date)) {
-                count++;
+    /**
+     * The team size includes the manager and the requester. The map contains only
+     * approved absences for team members, keyed by user ID.
+     */
+    public List<CoverageDay> check(int teamSize, int minStaff,
+                                   Map<Long, Set<LocalDate>> approvedAbsencesByUserId,
+                                   long requesterId, List<LocalDate> requestedWorkingDays) {
+        List<CoverageDay> coverage = new ArrayList<>();
+        for (LocalDate date : requestedWorkingDays) {
+            int present = teamSize - 1; // Count the requester once, even if already absent.
+            for (var absence : approvedAbsencesByUserId.entrySet()) {
+                if (absence.getKey() != requesterId && absence.getValue().contains(date)) {
+                    present--;
+                }
             }
+            coverage.add(new CoverageDay(date, present, minStaff, present < minStaff));
         }
-        return count;
+        return List.copyOf(coverage);
     }
 
-    public List<LocalDate> daysBelowMinimum(int teamSize,int minStaff, Map<String,Set<LocalDate>> existingAbsences, List<LocalDate> newRange){
-        List<LocalDate> daysBelowMin=new ArrayList<>();
-        for (LocalDate date:newRange)
-        {
-            if(workingDayCalculator.isWorkingDay(date))
-            {
-                int count=absentCountOn( existingAbsences, date);
-                if (presentCount(teamSize, count+1)<minStaff) daysBelowMin.add(date);
-            }
-        }
-        return daysBelowMin;
+    public static List<CoverageDay> belowMinimum(List<CoverageDay> coverage) {
+        return coverage.stream().filter(CoverageDay::below).toList();
     }
 }
