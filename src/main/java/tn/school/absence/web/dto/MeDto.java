@@ -1,3 +1,5 @@
 package tn.school.absence.web.dto;
 
-public record MeDto(Long id, String email, String fullName, String role, Long teamId) {}
+import java.math.BigDecimal;
+
+public record MeDto(Long id, String email, String fullName, String role, Long teamId, BigDecimal paidLeaveBalance) {}

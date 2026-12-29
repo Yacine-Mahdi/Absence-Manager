@@ -30,6 +30,6 @@ public class AuthController {
     @GetMapping("/me")
     public MeDto me(Authentication auth) {
         var u = users.findByEmail(auth.getName()).orElseThrow();
-        return new MeDto(u.getId(), u.getEmail(), u.getFullName(), u.getRole().name(), u.getTeamId());
+        return new MeDto(u.getId(), u.getEmail(), u.getFullName(), u.getRole().name(), u.getTeamId(), u.getPaidLeaveBalance());
     }
 }
