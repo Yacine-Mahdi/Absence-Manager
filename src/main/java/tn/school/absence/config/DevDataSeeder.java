@@ -2,14 +2,15 @@ package tn.school.absence.config;
 
 import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import tn.school.absence.domain.calc.WorkingDayCalculator;
 import tn.school.absence.entity.AbsenceDay;
 import tn.school.absence.entity.AppUser;
 import tn.school.absence.entity.Holiday;
@@ -98,9 +99,9 @@ public class DevDataSeeder implements CommandLineRunner {
     }
 
     private void approvedPaidLeave(AppUser employee, AppUser manager, LocalDate start, LocalDate end) {
-        List<LocalDate> days = start.datesUntil(end.plusDays(1))
-            .filter(d -> d.getDayOfWeek() != DayOfWeek.SATURDAY && d.getDayOfWeek() != DayOfWeek.SUNDAY)
-            .toList();
+        // No 2026 holidays are seeded, so only weekends are skipped (5 days each, as in the plan).
+        WorkingDayCalculator calendar = new WorkingDayCalculator(Set.of());
+        List<LocalDate> days = start.datesUntil(end.plusDays(1)).filter(calendar::isWorkingDay).toList();
 
         LeaveRequest r = new LeaveRequest();
         r.setUser(employee);
