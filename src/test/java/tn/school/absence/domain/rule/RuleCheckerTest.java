@@ -41,16 +41,15 @@ class RuleCheckerTest {
 
     @Test
     void alertAloneDoesNotBlock() {
-        // Rule est une interface fonctionnelle : une lambda suffit pour simuler
-        // la règle de couverture de Sprint 3. C'est à ça que sert Severity.ALERT.
         Rule fakeCoverage = c -> Optional.of(
-            new Violation(RuleCode.MIN_COVERAGE, Severity.ALERT, "effectif insuffisant"));
+            Violation.alert(RuleCode.MIN_COVERAGE, "Effectif insuffisant"));
         RuleChecker withAlert = new RuleChecker(List.of(fakeCoverage));
 
         List<Violation> violations = withAlert.check(
             ctx(PAID, LocalDate.of(2027, 6, 21), LocalDate.of(2027, 6, 25), 5));
 
         assertEquals(1, violations.size());
+        assertEquals(Severity.ALERT, violations.getFirst().severity());
         assertFalse(RuleChecker.hasBlocking(violations));
     }
 }

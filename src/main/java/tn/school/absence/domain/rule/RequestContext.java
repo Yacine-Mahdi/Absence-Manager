@@ -1,22 +1,31 @@
 package tn.school.absence.domain.rule;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 
 import tn.school.absence.domain.model.LeaveTypePolicy;
 
 public record RequestContext(
         LeaveTypePolicy type,
-        LocalDate start,        // inclus
-        LocalDate end,          // inclus
-        int workingDays,        // calculé côté serveur (week-ends et fériés exclus)
-        LocalDate today) {      //fourni par l'appelant
+        LocalDate start,
+        LocalDate end,
+        int workingDays,
+        LocalDate today,
+        long requesterId,
+        BigDecimal balance,
+        boolean justificationProvided,
+        String justificationRef,
+        List<DateRange> activeRequests) {
 
     public RequestContext {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(start, "start");
         Objects.requireNonNull(end, "end");
         Objects.requireNonNull(today, "today");
+        Objects.requireNonNull(balance, "balance");
+        activeRequests = List.copyOf(activeRequests);
         if (end.isBefore(start)) {
             throw new IllegalArgumentException("end before start");
         }

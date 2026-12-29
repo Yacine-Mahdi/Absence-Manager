@@ -1,6 +1,7 @@
 package tn.school.absence.domain.rule;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static tn.school.absence.domain.rule.RuleTestData.ctx;
 import static tn.school.absence.domain.rule.RuleTestData.PAID;
 import static tn.school.absence.domain.rule.RuleTestData.TODAY;
 
@@ -13,18 +14,18 @@ class RecordValidationTest {
 
     @Test void endBeforeStartIsRejected() {
         assertThrows(IllegalArgumentException.class,
-            () -> new RequestContext(PAID, TODAY.plusDays(1), TODAY, 1, TODAY));
+            () -> ctx(PAID, TODAY.plusDays(1), TODAY, 1));
     }
 
     @Test void negativeWorkingDaysIsRejected() {
         assertThrows(IllegalArgumentException.class,
-            () -> new RequestContext(PAID, TODAY, TODAY, -1, TODAY));
+            () -> ctx(PAID, TODAY, TODAY, -1));
     }
 
     @Test void nullTodayIsRejected() {
         // Objects.requireNonNull -> NullPointerException, pas IllegalArgumentException.
         assertThrows(NullPointerException.class,
-            () -> new RequestContext(PAID, TODAY, TODAY, 1, null));
+            () -> ctx(PAID, TODAY, TODAY, 1, null));
     }
 
     @Test void negativeNoticeDaysIsRejected() {
