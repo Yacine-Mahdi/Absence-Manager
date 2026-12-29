@@ -384,6 +384,240 @@ class UserServiceTest {
         assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
     }
 
+    @Test
+    void createShouldRejectSecondActiveManagerInTeam() {
+        UserCreateRequest request = managerCreateRequest();
+
+        when(userRepository.findByEmail("manager@example.com"))
+                .thenReturn(Optional.empty());
+        when(teamRepository.existsById(1L))
+                .thenReturn(true);
+        when(userRepository.existsByRoleAndTeamIdAndActiveTrue(Role.MANAGER, 1L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.create(request)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("responsable actif"));
+        verify(userRepository, never()).save(any(AppUser.class));
+    }
+
+    @Test
+    void createShouldAllowManagerWhenExistingManagerIsInactive() {
+        UserCreateRequest request = managerCreateRequest();
+
+        when(userRepository.findByEmail("manager@example.com"))
+                .thenReturn(Optional.empty());
+        when(teamRepository.existsById(1L))
+                .thenReturn(true);
+        when(userRepository.existsByRoleAndTeamIdAndActiveTrue(Role.MANAGER, 1L))
+                .thenReturn(false);
+        when(userRepository.save(any(AppUser.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        UserDto result = userService.create(request);
+
+        assertEquals(Role.MANAGER, result.role());
+        verify(userRepository).save(any(AppUser.class));
+    }
+
+    @Test
+    void updateShouldRejectSecondActiveManagerInTeam() {
+        UserUpdateRequest request = managerUpdateRequest();
+
+        when(userRepository.findById(7L))
+                .thenReturn(Optional.of(existingUser()));
+        when(teamRepository.existsById(1L))
+                .thenReturn(true);
+        when(userRepository.existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role.MANAGER, 1L, 7L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.update(7L, request)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("responsable actif"));
+    }
+
+    @Test
+    void updateShouldAllowPromotingManagerWhenTeamHasNoOtherActiveManager() {
+        UserUpdateRequest request = managerUpdateRequest();
+
+        when(userRepository.findById(7L))
+                .thenReturn(Optional.of(existingUser()));
+        when(teamRepository.existsById(1L))
+                .thenReturn(true);
+        when(userRepository.existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role.MANAGER, 1L, 7L))
+                .thenReturn(false);
+
+        UserDto result = userService.update(7L, request);
+
+        assertEquals(Role.MANAGER, result.role());
+    }
+
+    @Test
+    void setActiveShouldRejectDeactivatingLastActiveHr() {
+        when(userRepository.findById(8L))
+                .thenReturn(Optional.of(hrUser()));
+        when(userRepository.countByRoleAndActive(Role.HR, true))
+                .thenReturn(1L);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.setActive(8L, false)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("dernier utilisateur RH actif"));
+    }
+
+    @Test
+    void setActiveShouldAllowDeactivatingHrWhenAnotherActiveHrExists() {
+        when(userRepository.findById(8L))
+                .thenReturn(Optional.of(hrUser()));
+        when(userRepository.countByRoleAndActive(Role.HR, true))
+                .thenReturn(2L);
+
+        UserDto result = userService.setActive(8L, false);
+
+        assertFalse(result.active());
+    }
+
+    @Test
+    void setActiveShouldRejectReactivatingManagerWhenTeamAlreadyHasActiveManager() {
+        AppUser inactiveManager = hrUser();
+        inactiveManager.setRole(Role.MANAGER);
+        inactiveManager.setTeamId(1L);
+        inactiveManager.setActive(false);
+
+        when(userRepository.findById(9L))
+                .thenReturn(Optional.of(inactiveManager));
+        when(userRepository.existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role.MANAGER, 1L, 9L))
+                .thenReturn(true);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.setActive(9L, true)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("responsable actif"));
+    }
+
+    @Test
+    void setActiveShouldToggleActive() {
+        when(userRepository.findById(7L))
+                .thenReturn(Optional.of(existingUser()));
+
+        UserDto result = userService.setActive(7L, false);
+
+        assertFalse(result.active());
+    }
+
+    @Test
+    void deleteShouldRejectDeletingLastActiveHr() {
+        when(userRepository.findById(8L))
+                .thenReturn(Optional.of(hrUser()));
+        when(userRepository.countByRoleAndActive(Role.HR, true))
+                .thenReturn(1L);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.delete(8L)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        verify(userRepository, never()).delete(any(AppUser.class));
+    }
+
+    @Test
+    void updateShouldRejectDemotingLastActiveHr() {
+        UserUpdateRequest request = new UserUpdateRequest(
+                "hr@example.com",
+                "HR User",
+                "",
+                Role.EMPLOYEE,
+                1L,
+                LocalDate.of(2020, 11, 12),
+                new BigDecimal("20.0")
+        );
+
+        when(userRepository.findById(8L))
+                .thenReturn(Optional.of(hrUser()));
+        when(teamRepository.existsById(1L))
+                .thenReturn(true);
+        when(userRepository.countByRoleAndActive(Role.HR, true))
+                .thenReturn(1L);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.update(8L, request)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("rôle RH"));
+    }
+
+    @Test
+    void deleteShouldReturnExplicitConflictMessageWhenRequestsExist() {
+        when(userRepository.findById(7L))
+                .thenReturn(Optional.of(existingUser()));
+        doThrow(new DataIntegrityViolationException("Foreign key constraint"))
+                .when(userRepository).flush();
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> userService.delete(7L)
+        );
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+        assertTrue(exception.getReason().contains("demandes de congé"));
+    }
+
+    private AppUser hrUser() {
+        AppUser user = new AppUser();
+
+        user.setEmail("hr@example.com");
+        user.setFullName("HR User");
+        user.setPasswordHash("existing-password-hash");
+        user.setRole(Role.HR);
+        user.setTeamId(null);
+        user.setHireDate(LocalDate.of(2020, 11, 12));
+        user.setPaidLeaveBalance(new BigDecimal("20.0"));
+        user.setActive(true);
+
+        return user;
+    }
+
+    private UserCreateRequest managerCreateRequest() {
+        return new UserCreateRequest(
+                "manager@example.com",
+                "Manager User",
+                "Password123",
+                Role.MANAGER,
+                1L,
+                LocalDate.of(2020, 11, 12),
+                new BigDecimal("20.0")
+        );
+    }
+
+    private UserUpdateRequest managerUpdateRequest() {
+        return new UserUpdateRequest(
+                "employee@example.com",
+                "Employee User",
+                "",
+                Role.MANAGER,
+                1L,
+                LocalDate.of(2020, 11, 12),
+                new BigDecimal("20.0")
+        );
+    }
+
     private AppUser existingUser() {
         AppUser user = new AppUser();
 

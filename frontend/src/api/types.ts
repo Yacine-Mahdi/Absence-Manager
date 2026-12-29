@@ -193,3 +193,8 @@ export interface NotificationPayload {
   status?: LeaveStatus;
   comment?: string;
 }
+
+/** Java: web/dto/UserActiveRequest */
+export interface UserActiveRequest {
+  active: boolean;
+}

@@ -1,5 +1,6 @@
 import { api } from "./client";
 import type {
+  UserActiveRequest,
   UserCreateRequest,
   UserDto,
   UserUpdateRequest,
@@ -25,6 +26,12 @@ export const createUser = (request: UserCreateRequest) =>
 export const updateUser = (id: number, request: UserUpdateRequest) =>
   api<UserDto>(`/api/hr/users/${id}`, {
     method: "PUT",
+    body: JSON.stringify(request),
+  });
+
+export const setUserActive = (id: number, request: UserActiveRequest) =>
+  api<UserDto>(`/api/hr/users/${id}/active`, {
+    method: "PATCH",
     body: JSON.stringify(request),
   });
 
