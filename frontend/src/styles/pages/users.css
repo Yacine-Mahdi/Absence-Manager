@@ -27,3 +27,17 @@
   gap: var(--space-2);
   width: min(27rem, 100%);
 }
+
+.users__toggle {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-ok);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ok);
+  cursor: pointer;
+}
+
+.users__toggle--off {
+  border-color: var(--color-muted);
+  color: var(--color-muted);
+}

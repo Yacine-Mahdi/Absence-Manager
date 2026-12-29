@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
@@ -240,6 +241,43 @@ class SecurityRulesTest {
 
         mockMvc.perform(request)
                 .andExpect(status().is(expectedStatus));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "anonymous, 401",
+            "EMPLOYEE, 403",
+            "MANAGER, 403",
+            "HR, 200"
+    })
+    void patchUserActive_accessDependsOnRole(String role, int expectedStatus)
+            throws Exception {
+
+        MockHttpServletRequestBuilder request = patch("/api/hr/users/1/active")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"active": false}
+                        """)
+                .with(csrf());
+
+        if (!role.equals("anonymous")) {
+            request = request.with(user("test").roles(role));
+        }
+
+        mockMvc.perform(request)
+                .andExpect(status().is(expectedStatus));
+    }
+
+    @Test
+    @WithMockUser(roles = "HR")
+    void patchUserActive_withoutCsrf_isForbidden() throws Exception {
+
+        mockMvc.perform(patch("/api/hr/users/1/active")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"active": false}
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     @ParameterizedTest
