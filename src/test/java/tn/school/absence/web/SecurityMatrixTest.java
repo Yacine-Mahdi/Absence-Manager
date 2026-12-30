@@ -23,14 +23,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import tn.school.absence.config.SecurityConfig;
 import tn.school.absence.entity.AppUser;
@@ -40,6 +35,7 @@ import tn.school.absence.service.DecisionResult;
 import tn.school.absence.service.LeaveRequestCancelService;
 import tn.school.absence.service.LeaveRequestReadService;
 import tn.school.absence.service.LeaveRequestService;
+import tn.school.absence.service.NotificationInboxService;
 import tn.school.absence.service.RequestDecisionService;
 import tn.school.absence.service.SubmitResult;
 import tn.school.absence.service.UserService;
@@ -47,6 +43,7 @@ import tn.school.absence.web.controller.LeaveRequestCancelController;
 import tn.school.absence.web.controller.LeaveRequestController;
 import tn.school.absence.web.controller.LeaveRequestReadController;
 import tn.school.absence.web.controller.ManagerRequestController;
+import tn.school.absence.web.controller.NotificationController;
 import tn.school.absence.web.controller.UserController;
 
 @WebMvcTest({
@@ -55,9 +52,9 @@ import tn.school.absence.web.controller.UserController;
         LeaveRequestCancelController.class,
         ManagerRequestController.class,
         UserController.class,
-        SecurityMatrixTest.Sprint2PathStubController.class
+        NotificationController.class
 })
-@Import({SecurityConfig.class, SecurityMatrixTest.Sprint2PathStubController.class})
+@Import(SecurityConfig.class)
 class SecurityMatrixTest {
 
     @Autowired
@@ -77,6 +74,9 @@ class SecurityMatrixTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private NotificationInboxService notificationInbox;
 
     @MockitoBean
     private UserRepository users;
@@ -194,24 +194,5 @@ class SecurityMatrixTest {
             return "{\"comment\": \"Period chargee\"}";
         }
         return "{}";
-    }
-
-    @RestController
-    static class Sprint2PathStubController {
-
-        @GetMapping("/api/notifications")
-        ResponseEntity<Void> notifications() {
-            return ResponseEntity.ok().build();
-        }
-
-        @PostMapping("/api/notifications/{id}/read")
-        ResponseEntity<Void> read(@PathVariable Long id) {
-            return ResponseEntity.noContent().build();
-        }
-
-        @PostMapping("/api/notifications/read-all")
-        ResponseEntity<Void> readAll() {
-            return ResponseEntity.noContent().build();
-        }
     }
 }
