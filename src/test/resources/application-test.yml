@@ -1,0 +1,13 @@
+spring:
+  # The datasource comes from the MySQL Testcontainer (@ServiceConnection), not from here.
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+
+app:
+  mail:
+    worker:
+      enabled: false   # the outbox worker (S2-12) must not run during tests

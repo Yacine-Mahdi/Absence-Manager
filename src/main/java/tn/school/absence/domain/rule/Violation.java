@@ -23,5 +23,7 @@ public record Violation(RuleCode code, Severity severity, String message) {
     }
 
 
-    // En Sprint 2, on pourra ajouter alert(RuleCode, String) de la même façon.
+    public static Violation alert(RuleCode code, String message) {
+        return new Violation(code, Severity.ALERT, message);
+    }
 }

@@ -52,11 +52,11 @@ class NoticePeriodRuleTest {
     @Test
     void paulScenario4_sickAlreadyStartedIsAccepted() {
         // Paul : 5-7 juillet, déclaré le 6 juillet. SICK.noticeDays = 0.
-        RequestContext ctx = new RequestContext(SICK,
+        RequestContext context = ctx(SICK,
             LocalDate.of(2027, 7, 5), LocalDate.of(2027, 7, 7), 3,
             LocalDate.of(2027, 7, 6));
 
-        assertTrue(rule.check(ctx).isEmpty());
+        assertTrue(rule.check(context).isEmpty());
     }
 
     @Test

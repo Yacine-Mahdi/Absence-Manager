@@ -65,11 +65,12 @@ public class UserService {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Email already exists"
+                    "Cette adresse email est déjà utilisée"
             );
         }
 
         validateTeam(request.role(), request.teamId());
+        validateSingleActiveManager(request.role(), request.teamId(), null);
         validateHireDate(request.hireDate());
         validatePasswordLength(request.password());
 
@@ -97,12 +98,16 @@ public class UserService {
             if (!existing.getId().equals(id)) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
-                        "Email already exists"
+                        "Cette adresse email est déjà utilisée"
                 );
             }
         });
 
         validateTeam(request.role(), request.teamId());
+        validateSingleActiveManager(request.role(), request.teamId(), id);
+        if (request.role() != Role.HR) {
+            validateLastHr(user, "Impossible de retirer le rôle RH au dernier utilisateur RH actif");
+        }
         validateHireDate(request.hireDate());
 
         user.setEmail(email);
@@ -121,8 +126,24 @@ public class UserService {
     }
 
     @Transactional
+    public UserDto setActive(Long id, boolean active) {
+        AppUser user = findUser(id);
+
+        if (active) {
+            validateSingleActiveManager(user.getRole(), user.getTeamId(), id);
+        } else {
+            validateLastHr(user, "Impossible de désactiver le dernier utilisateur RH actif");
+        }
+
+        user.setActive(active);
+        return toDto(user);
+    }
+
+    @Transactional
     public void delete(Long id) {
         AppUser user = findUser(id);
+
+        validateLastHr(user, "Impossible de supprimer le dernier utilisateur RH actif");
 
         try {
             userRepository.delete(user);
@@ -130,7 +151,7 @@ public class UserService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Cannot delete this user because related records still exist"
+                    "Impossible de supprimer cet utilisateur : des demandes de congé ou d'autres enregistrements le référencent encore"
             );
         }
     }
@@ -148,7 +169,7 @@ public class UserService {
             if (teamId != null) {
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
-                        "HR users cannot belong to a team"
+                        "Les utilisateurs RH ne peuvent pas appartenir à une équipe"
                 );
             }
             return;
@@ -157,15 +178,39 @@ public class UserService {
         if (teamId == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "A team is required for non-HR users"
+                    "Une équipe est requise pour les utilisateurs non-RH"
             );
         }
 
         if (!teamRepository.existsById(teamId)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Team not found"
+                    "Équipe introuvable"
             );
+        }
+    }
+
+    private void validateSingleActiveManager(Role role, Long teamId, Long excludedId) {
+        if (role != Role.MANAGER || teamId == null) {
+            return;
+        }
+
+        boolean alreadyHasManager = excludedId == null
+                ? userRepository.existsByRoleAndTeamIdAndActiveTrue(Role.MANAGER, teamId)
+                : userRepository.existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role.MANAGER, teamId, excludedId);
+
+        if (alreadyHasManager) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cette équipe dispose déjà d'un responsable actif"
+            );
+        }
+    }
+
+    private void validateLastHr(AppUser user, String message) {
+        if (user.getRole() == Role.HR && user.isActive()
+                && userRepository.countByRoleAndActive(Role.HR, true) <= 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, message);
         }
     }
 
@@ -173,7 +218,7 @@ public class UserService {
         if (hireDate.isAfter(LocalDate.now(clock))) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Hire date cannot be in the future"
+                    "La date d'embauche ne peut pas être dans le futur"
             );
         }
     }
@@ -184,7 +229,7 @@ public class UserService {
         if (byteLength > 72) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Password must not exceed 72 UTF-8 bytes"
+                    "Le mot de passe ne doit pas dépasser 72 octets UTF-8"
             );
         }
     }
