@@ -20,6 +20,7 @@ export const navItems: readonly NavItem[] = [
   { label: "Accueil", href: "/", roles: ALL_ROLES },
   { label: "Nouvelle demande", href: "/employee/new-request.html", roles: EMPLOYEE_AND_MANAGER },
   { label: "Mes demandes", href: "/employee/my-requests.html", roles: EMPLOYEE_AND_MANAGER },
+  { label: "Absences de l'équipe", href: "/employee/team.html", roles: ALL_ROLES },
   { label: "Validation", href: "/manager/inbox.html", roles: MANAGER_AND_HR },
   { label: "Équipes", href: "/hr/teams.html", roles: HR_ONLY },
   { label: "Utilisateurs", href: "/hr/users.html", roles: HR_ONLY },
