@@ -21,3 +21,14 @@
 
 .inbox__error { display: flex; align-items: center; gap: var(--space-3); }
 .inbox__error-message { margin: 0; color: var(--color-danger); }
+
+/* Optimizer panel (Scenarios 5 and 7). */
+.optimizer { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
+.optimizer__title { margin: 0; }
+.optimizer__help { margin: 0; color: var(--color-muted); }
+.optimizer__form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.optimizer__plan { display: grid; gap: var(--space-3); justify-items: start; }
+.optimizer__summary { margin: 0; font-weight: 600; }
+.optimizer__info { margin: 0; color: var(--color-muted); }
+.optimizer__error { margin: 0; color: var(--color-danger); }
+.optimizer__row--granted { background: color-mix(in srgb, var(--color-ok) 10%, var(--color-surface)); }
