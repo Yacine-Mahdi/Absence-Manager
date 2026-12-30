@@ -198,3 +198,39 @@ export interface NotificationPayload {
 export interface UserActiveRequest {
   active: boolean;
 }
+
+// ===== Optimization (Scenarios 5 and 7) =====
+
+/** Java: web/dto/OptimizationRequest */
+export interface OptimizationRequest {
+  teamId: number | null;
+  windowStart: string;
+  windowEnd: string;
+}
+
+/** Java: web/dto/OptimizationItemDto */
+export interface OptimizationItemDto {
+  requestId: number;
+  employeeName: string;
+  typeCode: LeaveType;
+  startDate: string;
+  endDate: string;
+  workingDays: number;
+  rotation: boolean;
+  seniorityYears: number;
+  score: number;
+  granted: boolean;
+  fifoGranted: boolean;
+}
+
+/** Java: web/dto/OptimizationResultDto */
+export interface OptimizationResultDto {
+  runId: number;
+  teamId: number;
+  windowStart: string;
+  windowEnd: string;
+  totalValue: number;
+  fifoValue: number;
+  applied: boolean;
+  items: OptimizationItemDto[];
+}

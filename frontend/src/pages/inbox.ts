@@ -11,6 +11,7 @@ import { showToast } from "../components/toast";
 import { el } from "../dom";
 import { setNavCount } from "../layout/nav-bar";
 import { renderShell } from "../layout/shell";
+import { renderOptimizer } from "./optimizer";
 
 const INBOX_HREF = "/manager/inbox.html";
 const COMMENT_MAX = 300; // same limit as the server (RejectRequest)
@@ -34,6 +35,7 @@ async function start(): Promise<void> {
   content.append(
     el("h1", { className: "inbox__title", text: "Demandes à valider", attrs: { id: "inbox-title" } }),
     tableArea,
+    renderOptimizer(user, () => refresh(tableArea)),
   );
   app.replaceChildren(renderShell({ user }, content));
 
