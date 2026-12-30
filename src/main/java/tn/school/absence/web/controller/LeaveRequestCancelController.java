@@ -30,7 +30,7 @@ public class LeaveRequestCancelController {
     @ResponseStatus(HttpStatus.OK)
     public LeaveRequestDto cancel(@PathVariable Long id, Authentication auth) {
         AppUser actor = users.findByEmail(auth.getName()).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Non authentifi?"));
+                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Non authentifié"));
         return service.cancel(id, actor);
     }
 }
