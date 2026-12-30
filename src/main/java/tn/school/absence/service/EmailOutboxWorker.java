@@ -13,7 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Sends the PENDING rows of email_outbox, outside any request transaction. */
+// Runs outside any request transaction, so a mail failure never breaks a request.
 @Component
 @ConditionalOnProperty(name = "app.mail.worker.enabled", havingValue = "true", matchIfMissing = true)
 public class EmailOutboxWorker {
@@ -58,8 +58,6 @@ public class EmailOutboxWorker {
             message.setSubject(mail.subject());
             message.setText(mail.body());
             mailSender.send(message);
-            jdbc.update("UPDATE email_outbox SET status = 'SENT', attempts = ?, sent_at = ? WHERE id = ?",
-                    attempts, LocalDateTime.now(clock), mail.id());
         } catch (RuntimeException e) {
             // One bad mail must not stop the others; it is retried on the next run.
             String status = attempts >= MAX_ATTEMPTS ? "FAILED" : "PENDING";
@@ -67,7 +65,11 @@ public class EmailOutboxWorker {
                     status, attempts, shorten(e.getMessage()), mail.id());
             log.warn("Outbox mail {} not sent (attempt {}/{}): {}", mail.id(), attempts, MAX_ATTEMPTS,
                     e.getClass().getSimpleName());
+            return;
         }
+        // Outside the try: if this update fails, the mail must not be counted as a failed send.
+        jdbc.update("UPDATE email_outbox SET status = 'SENT', attempts = ?, sent_at = ? WHERE id = ?",
+                attempts, LocalDateTime.now(clock), mail.id());
     }
 
     private static String shorten(String error) {

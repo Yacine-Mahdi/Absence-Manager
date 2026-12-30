@@ -18,11 +18,7 @@ import tn.school.absence.entity.RequestStatus;
 import tn.school.absence.entity.Role;
 import tn.school.absence.repository.UserRepository;
 
-/**
- * Writes the in-app notification and the outgoing mail in the CALLER's transaction
- * (outbox pattern): nothing is sent here, {@link EmailOutboxWorker} sends later.
- * The justification reference is never put in a payload or a mail.
- */
+// Outbox pattern: rows are written in the caller's transaction, EmailOutboxWorker sends later.
 @Service
 public class NotificationServiceImpl implements NotificationService {
 
@@ -119,7 +115,8 @@ public class NotificationServiceImpl implements NotificationService {
         return TYPE_LABELS.getOrDefault(request.getTypeCode(), request.getTypeCode())
                 + " du " + request.getStartDate().format(FRENCH_DATE)
                 + " au " + request.getEndDate().format(FRENCH_DATE)
-                + " (" + request.getWorkingDays() + " jours ouvrés)";
+                + " (" + request.getWorkingDays()
+                + (request.getWorkingDays() == 1 ? " jour ouvré)" : " jours ouvrés)");
     }
 
     private void notify(AppUser recipient, String type, Map<String, Object> payload, String subject, String body) {
