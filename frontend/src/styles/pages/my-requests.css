@@ -1,0 +1,22 @@
+/* My requests page styles (S2-21). Use only tokens from tokens.css. */
+
+.my-requests__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.my-requests__title { margin: 0; }
+.my-requests__balance { margin: var(--space-1) 0 0; font-weight: 600; }
+.my-requests__filter { min-width: 12rem; }
+
+.my-requests__nowrap { white-space: nowrap; }
+.my-requests__details { max-width: 28rem; }
+.my-requests__reason { margin: 0; color: var(--color-danger); }
+.my-requests__note { margin: 0; color: var(--color-muted); }
+.my-requests__info { color: var(--color-muted); }
+
+.my-requests__error { display: flex; align-items: center; gap: var(--space-3); }
+.my-requests__error-message { margin: 0; color: var(--color-danger); }

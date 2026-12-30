@@ -16,4 +16,14 @@ public class NotificationServiceImpl implements NotificationService {
         log.info("request cancelled notification requestId={} userId={}", request.getId(),
                 request.getUser() == null ? null : request.getUser().getId());
     }
+
+    @Override
+    public void requestReceived(LeaveRequest request) {
+        log.info("request received notification requestId={}", request.getId());
+    }
+
+    @Override
+    public void decisionMade(LeaveRequest request) {
+        log.info("decision notification requestId={}", request.getId());
+    }
 }
