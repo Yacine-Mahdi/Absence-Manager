@@ -36,6 +36,7 @@ import tn.school.absence.service.LeaveRequestCancelService;
 import tn.school.absence.service.LeaveRequestReadService;
 import tn.school.absence.service.LeaveRequestService;
 import tn.school.absence.service.NotificationInboxService;
+import tn.school.absence.service.OptimizationService;
 import tn.school.absence.service.RequestDecisionService;
 import tn.school.absence.service.SubmitResult;
 import tn.school.absence.service.UserService;
@@ -44,6 +45,7 @@ import tn.school.absence.web.controller.LeaveRequestController;
 import tn.school.absence.web.controller.LeaveRequestReadController;
 import tn.school.absence.web.controller.ManagerRequestController;
 import tn.school.absence.web.controller.NotificationController;
+import tn.school.absence.web.controller.OptimizationController;
 import tn.school.absence.web.controller.UserController;
 
 @WebMvcTest({
@@ -52,7 +54,8 @@ import tn.school.absence.web.controller.UserController;
         LeaveRequestCancelController.class,
         ManagerRequestController.class,
         UserController.class,
-        NotificationController.class
+        NotificationController.class,
+        OptimizationController.class
 })
 @Import(SecurityConfig.class)
 class SecurityMatrixTest {
@@ -77,6 +80,9 @@ class SecurityMatrixTest {
 
     @MockitoBean
     private NotificationInboxService notificationInbox;
+
+    @MockitoBean
+    private OptimizationService optimizationService;
 
     @MockitoBean
     private UserRepository users;
@@ -114,6 +120,8 @@ class SecurityMatrixTest {
                 Arguments.of("POST", "/api/manager/requests/1/reject", 401, 403, 200, 200),
                 Arguments.of("POST", "/api/notifications/1/read", 401, 204, 204, 204),
                 Arguments.of("POST", "/api/notifications/read-all", 401, 204, 204, 204),
+                Arguments.of("POST", "/api/manager/optimization", 401, 403, 200, 200),
+                Arguments.of("POST", "/api/manager/optimization/1/apply", 401, 403, 200, 200),
                 Arguments.of("PATCH", "/api/hr/users/1/active", 401, 403, 403, 200)
         );
     }
@@ -189,6 +197,9 @@ class SecurityMatrixTest {
         }
         if (url.endsWith("/approve")) {
             return "{\"coverageConfirmed\": false}";
+        }
+        if (url.equals("/api/manager/optimization")) {
+            return "{\"windowStart\":\"2027-08-16\",\"windowEnd\":\"2027-08-20\"}";
         }
         if (url.endsWith("/reject")) {
             return "{\"comment\": \"Period chargee\"}";
