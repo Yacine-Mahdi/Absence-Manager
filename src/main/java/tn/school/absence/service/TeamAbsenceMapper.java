@@ -23,6 +23,7 @@ public class TeamAbsenceMapper {
             AppUser absentUser
     ) {
         boolean canSeeType = viewer.getRole() == Role.HR
+                || Objects.equals(viewer.getId(), absentUser.getId())
                 || (viewer.getRole() == Role.MANAGER
                 && viewer.getTeamId() != null
                 && Objects.equals(viewer.getTeamId(), absentUser.getTeamId()));
