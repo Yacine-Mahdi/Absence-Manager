@@ -224,3 +224,18 @@ function destinationFor(type: NotificationType, role: Role): string {
   // so fall back to a page EMPLOYEE may open instead of bouncing to /?access=denied.
   return role === "MANAGER" || role === "HR" ? "/manager/inbox.html" : "/employee/my-requests.html";
 }
+
+/**
+ * Shows a count next to a nav link, e.g. pending requests next to "Validation". 0 removes it.
+ * The count is a convenience; the page itself is the source of truth. Added by S2-22.
+ *
+ *   setNavCount("/manager/inbox.html", items.length);
+ */
+export function setNavCount(href: string, count: number): void {
+  const link = document.querySelector<HTMLAnchorElement>(`.nav__link[href="${href}"]`);
+  if (!link) return;
+  link.querySelector(".nav__count")?.remove();
+  if (count <= 0) return;
+  // aria-label: screen readers say "3 en attente" instead of a bare "3".
+  link.append(el("span", { className: "nav__count", text: String(count), attrs: { "aria-label": `${count} en attente` } }));
+}

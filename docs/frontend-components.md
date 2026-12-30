@@ -262,3 +262,20 @@ filter.append(el("option", { text: statusLabel("PENDING"), attrs: { value: "PEND
 - The badge always shows the French word next to the colour: colour alone is not accessible.
 - Labels: PENDING "En attente", APPROVED "Approuvée", REJECTED "Refusée", CANCELLED "Annulée".
 - Colours come from `.badge--<status>` in `components.css` (tokens only).
+
+## `confirmDialog(message, { details })`: a list under the question
+
+```ts
+const ok = await confirmDialog("Approuver fera passer l'équipe sous l'effectif minimum :", {
+  details: ["28/07/2027 : 3 présents sur 4 requis"],
+  cancelLabel: "Annuler",
+  confirmLabel: "Confirmer malgré l'alerte",
+});
+```
+
+`details` (optional, added by S2-22) shows each line as a list item between the message and the buttons. Text only (textContent).
+
+## `setNavCount(href, count)`: a count next to a nav link
+
+`setNavCount("/manager/inbox.html", items.length)` shows the number next to "Validation"; `0` removes it.
+Reuse the data you already loaded (no extra request). The count is a convenience; the page is the truth.
