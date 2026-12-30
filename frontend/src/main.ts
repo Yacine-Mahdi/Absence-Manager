@@ -33,7 +33,7 @@ async function start() {
   const content = el("section");
   content.append(el("h1", { text: `Bonjour ${user.fullName}` }));
 
-  if (user.paidLeaveBalance !== null) {
+  if (user.role !== "HR" && user.paidLeaveBalance !== null) {
     const balanceCard = el("section", { className: "card" });
     balanceCard.append(
       el("p", { className: "card__title", text: "Solde de congés payés" }),
