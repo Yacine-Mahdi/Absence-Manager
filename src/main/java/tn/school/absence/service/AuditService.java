@@ -33,4 +33,8 @@ public class AuditService {
             throw new IllegalStateException(e);
         }
     }
+
+    public void recordCancel(Long actorId, Long requestId, Long targetUserId) {
+        record(actorId, "CANCEL", "LEAVE_REQUEST", requestId, targetUserId, Map.of());
+    }
 }

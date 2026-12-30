@@ -20,4 +20,8 @@ public interface UserRepository extends JpaRepository<AppUser, Long> {
     boolean existsByRoleAndTeamIdAndActiveTrue(Role role, Long teamId);
 
     boolean existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role role, Long teamId, Long id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select u from AppUser u where u.id = :id")
+    Optional<AppUser> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") Long id);
 }
