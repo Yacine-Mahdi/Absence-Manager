@@ -1,0 +1,14 @@
+/* Team absences page (S2-29). Use only tokens from tokens.css. */
+
+.team-absences__title { margin: 0; }
+.team-absences__hint { margin: var(--space-1) 0 var(--space-3); color: var(--color-muted); }
+.team-absences__filters { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3); }
+.team-absences__day { white-space: nowrap; font-weight: 600; }
+.team-absences__info { color: var(--color-muted); }
+.team-absences__error { color: var(--color-danger); }
+
+/* Holiday row: text "Jour férié : ..." + background, not colour alone. */
+.team-absences__holiday {
+  background: color-mix(in srgb, var(--color-warn) 10%, var(--color-surface));
+  font-style: italic;
+}
