@@ -9,9 +9,6 @@ import { showToast } from "../components/toast";
 import { el } from "../dom";
 import { renderShell } from "../layout/shell";
 
-// TODO(S2-09): replace with MeDto.paidLeaveBalance from GET /api/auth/me (null for HR).
-// Demo fixture: Léa's balance in docs/scenarios.md.
-const TEMPORARY_DEMO_PAID_LEAVE_BALANCE_DAYS = 10;
 const PREVIEW_DEBOUNCE_MS = 300;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const REFUSED_SAVED_NOTE = "La demande refusée est enregistrée dans Mes demandes.";
@@ -69,6 +66,7 @@ async function start(): Promise<void> {
 
   const user = await requireRole(["EMPLOYEE", "MANAGER"]);
   if (!user) return;
+  const balance = user.paidLeaveBalance;
 
   const content = el("section");
   content.append(el("h1", { text: "Nouvelle demande" }));
@@ -179,10 +177,8 @@ async function start(): Promise<void> {
       }
 
       let text = `${result.workingDays} jours ouvrés`;
-      if (selectedLeaveType()?.deductsBalance) {
-        // Demo-only hint until S2-09 exposes the real paidLeaveBalance.
-        const remaining = TEMPORARY_DEMO_PAID_LEAVE_BALANCE_DAYS - result.workingDays;
-        text += ` — Solde après (démo uniquement) : ${remaining} jours, calculé sur un solde fictif de ${TEMPORARY_DEMO_PAID_LEAVE_BALANCE_DAYS} jours (pas votre solde réel)`;
+      if (selectedLeaveType()?.deductsBalance && balance !== null) {
+        text += ` — Solde actuel : ${balance} jours (vérifié par le serveur à l'envoi)`;
       }
       preview.textContent = text;
     } catch {
