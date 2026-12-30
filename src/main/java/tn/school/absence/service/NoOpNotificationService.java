@@ -9,4 +9,9 @@ public class NoOpNotificationService implements NotificationService {
     public void requestReceived(LeaveRequest request) {
         // S2-12 will send the real notification
     }
+
+    @Override
+    public void decisionMade(LeaveRequest request) {
+        // S2-12 will send the real notification
+    }
 }
