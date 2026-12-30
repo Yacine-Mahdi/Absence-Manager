@@ -142,6 +142,28 @@ Roles: **E** employee, **M** manager, **H** HR. "Own" = the caller's own data. A
 | 12 | `POST /api/notifications/read-all` | own | none | 204 | |
 | 13 | `PATCH /api/hr/users/{id}/active` | H | `{ "active": false }` | 200 `UserDto` | 404, 409 (last HR; see S2-04) |
 | 14 | `GET /api/auth/me` (existing) | any | | 200 `MeDto` **plus** `paidLeaveBalance` | |
+| 15 | `POST /api/manager/optimization` | M (own team), H (`teamId` required) | `OptimizationRequest` | 200 `OptimizationResultDto` (proposal, nothing decided yet) | 400, 404 |
+| 16 | `POST /api/manager/optimization/{runId}/apply` | M of the team, H | none | 200 `OptimizationResultDto` (`applied: true`): granted requests APPROVED, the others REJECTED | 404, 409 (already applied, or the pending requests changed: run again) |
+
+**Optimization (Scenarios 5 and 7)**
+Candidates are the PENDING requests of the team that overlap the window (not the caller's own; for a manager, not another manager's).
+Score = 5 x rotation + min(seniority, 10); rotation = 1 when the employee has no approved absence day in the same month last year.
+Greedy grants by score (ties: earlier submission) while the minimum staff holds every day; FIFO grants by arrival with the same check. Value = sum(score x working days).
+```java
+public record OptimizationRequest(Long teamId, @NotNull LocalDate windowStart, @NotNull LocalDate windowEnd) {}
+public record OptimizationItemDto(Long requestId, String employeeName, String typeCode, LocalDate startDate, LocalDate endDate,
+        int workingDays, boolean rotation, int seniorityYears, int score, boolean granted, boolean fifoGranted) {}
+public record OptimizationResultDto(Long runId, Long teamId, LocalDate windowStart, LocalDate windowEnd,
+        int totalValue, int fifoValue, boolean applied, List<OptimizationItemDto> items) {}
+```
+```ts
+export interface OptimizationRequest { teamId: number | null; windowStart: string; windowEnd: string }
+export interface OptimizationItemDto { requestId: number; employeeName: string; typeCode: LeaveType; startDate: string; endDate: string;
+  workingDays: number; rotation: boolean; seniorityYears: number; score: number; granted: boolean; fifoGranted: boolean }
+export interface OptimizationResultDto { runId: number; teamId: number; windowStart: string; windowEnd: string;
+  totalValue: number; fifoValue: number; applied: boolean; items: OptimizationItemDto[] }
+```
+Items are sorted by score, highest first.
 
 Existing and unchanged: `GET /api/working-days?start&end`, `GET /api/holidays`, the HR teams/users/holidays endpoints.
 
