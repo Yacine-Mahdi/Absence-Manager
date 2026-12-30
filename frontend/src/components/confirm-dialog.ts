@@ -5,6 +5,8 @@ export interface ConfirmDialogOptions {
   confirmLabel?: string;
   /** Text of the button that says "no". Default: "Annuler". */
   cancelLabel?: string;
+  /** Optional lines shown as a list under the message (e.g. the days of a coverage alert). Added by S2-22. */
+  details?: readonly string[];
 }
 
 // Each dialog gets its own id so aria-labelledby always points at the right message.
@@ -44,7 +46,13 @@ export function confirmDialog(message: string, options: ConfirmDialogOptions = {
   });
 
   actions.append(cancelButton, confirmButton);
-  wrapper.append(text, actions);
+  wrapper.append(text);
+  if (options.details && options.details.length > 0) {
+    const list = el("ul", { className: "dialog__details" });
+    for (const line of options.details) list.append(el("li", { text: line }));
+    wrapper.append(list);
+  }
+  wrapper.append(actions);
   dialog.append(wrapper);
 
   cancelButton.addEventListener("click", () => dialog.close("cancel"));
