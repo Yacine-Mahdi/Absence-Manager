@@ -9,7 +9,8 @@ All of them set text with `textContent`, so they are safe with API and user data
 |---|---|---|
 | `el()` | `frontend/src/dom.ts` | creating any element without `innerHTML` |
 | `renderShell()` | `frontend/src/layout/shell.ts` | the page frame (topbar + nav + content) of every page |
-| `renderNavBar()` | `frontend/src/layout/nav-bar.ts` | the side navigation, links filtered by role (used by the shell) |
+| `renderNavBar()` | `frontend/src/layout/nav-bar.ts` | the side navigation, links filtered by role, plus the notification bell (used by the shell) |
+| `start()` / `stop()` (notification poller) | `frontend/src/notifications/poller.ts` | unread-notification polling every 30 s while the tab is visible, used by the bell (swappable for SSE in Sprint 3) |
 | `confirmDialog()` | `frontend/src/components/confirm-dialog.ts` | "Are you sure?" before delete, logout... |
 | `showToast()` | `frontend/src/components/toast.ts` | short success/error message after an action |
 | `showFormError()`, `clearFormError()` | `frontend/src/components/form-error.ts` | server error shown at the top of a form |
@@ -182,3 +183,63 @@ wrapper.append(table);
 - Why `.table__head-cell--sticky` and not `.table--sticky-header`: a modifier on `<table>` would need the
   selector `.table--sticky-header th`, which breaks our "one class per selector" rule. So the modifier goes on the cells.
 - Add `scope="col"` on header cells: screen readers then announce the column name for each cell.
+
+## Notification bell (S2-23)
+
+The bell is mounted automatically by `renderNavBar(role, currentPath)` inside `renderShell()`, so every page that uses the shell gets it without extra markup:
+
+```ts
+import { renderShell } from "../layout/shell";
+
+app.replaceChildren(renderShell({ user }, content)); // includes nav + notification bell
+```
+
+The polling itself lives in `frontend/src/notifications/poller.ts`, isolated from the DOM:
+
+```ts
+import { start, stop } from "./notifications/poller";
+
+start((unread) => console.log(`${unread.length} unread notification(s)`));
+stop(); // Sprint 3 swaps the poller internals for SSE without changing the bell UI
+```
+
+### What the UI shows
+
+- A `Notifications` toggle button in the side navigation (below the links) with an unread count badge and an accessible name such as `Notifications (2 non lues)` (`aria-expanded`, `aria-controls` included). Escape closes the panel and returns focus to the button.
+- **The panel displays unread items only** — the exact result of `listNotifications(true)` (newest first, at most 50, sorted/capped by `api/notifications.ts`), with no extra request when opening the panel. Marking an item read removes it from the panel and updates the badge immediately; when nothing unread remains, the empty state `Aucune notification non lue` is shown and the badge reads `0`. The `<ul>` list is capped at `max-height: 20rem` with `overflow-y: auto` (header and `"Tout marquer comme lu"` stay visible above the scroll area); `[hidden]` elements (`__panel`, `__empty`) still set no `display`.
+- French sentences are built from `type` and `payload` only, set with `textContent` via `el()` (never `innerHTML`, never `justificationRef`):
+  - `REQUEST_RECEIVED`: `Nouvelle demande de Léa du 09/08 au 13/08` (`DD/MM` sliced from ISO dates, never `new Date("YYYY-MM-DD")`).
+  - `DECISION_MADE`: `Votre demande a été approuvée` (`status` `"APPROVED"` or omitted) or `Votre demande a été refusée` (`status` `"REJECTED"`). The `REJECTED` sentence is an implementation choice — the spec only gives the approved example.
+  - `REQUEST_CANCELLED`: `La demande de <employeeName> du DD/MM au DD/MM a été annulée` (wording chosen by S2-23; not specified verbatim in the plan).
+  - Unknown runtime `type` strings fall back to `Demande du DD/MM au DD/MM`.
+
+### Polling lifecycle (`notifications/poller.ts`)
+
+- `start(onUnread)` is idempotent: calling it while already running is a no-op. It fetches immediately (when visible) and then every **30 s** with `setInterval` through `listNotifications(true)`. If the page loads in a hidden tab, it waits for the first `visibilitychange` to visible before fetching.
+- Page Visibility API: when `document.visibilityState` becomes non-`visible`, the interval is cleared and **zero requests are started while hidden**. Returning to visible starts a fresh interval and refreshes immediately.
+- No overlapping requests: an `inFlight` flag blocks concurrent `listNotifications` calls. A `refreshPending` flag ensures a refresh requested while one is still in flight (for example when returning to the tab during a slow request) runs as soon as that request settles.
+- Stale-response guard: `onUnread(unread, requestedAt)` also receives `requestedAt` (`performance.now()` captured just before the fetch started; single-argument callbacks remain valid). The bell records `lastMutationAt = performance.now()` when `markNotificationRead` or `markAllNotificationsRead` succeeds and ignores poll callbacks with `requestedAt <= lastMutationAt` (`<=` errs on the safe side under timer-resolution clamping), so a GET started before a confirmed read never overwrites the updated list. Polls that started after the confirmed mutation still apply normally, and `renderedKey` focus preservation is unchanged.
+- On `ApiException` with `status === 401`, the poller calls `stop()` (and `client.ts` already redirects to `/login.html`). Other errors (network, 5xx) are caught so there are no unhandled promise rejections; the last known count stays on screen and the next tick retries.
+- `stop()` clears the interval, removes the `visibilitychange` listener and marks the session stopped so a late response from an in-flight request cannot update the UI. `start()` can be called again afterwards to start a clean session.
+
+### Actions and navigation
+
+- Clicking an item calls `markNotificationRead(item.id)` — the **notification ID**, never `payload.requestId` — then removes it locally, updates the badge and navigates with `window.location.assign`. Only fixed, code-owned URLs are used (never from `payload`, no invented query parameters).
+- `Tout marquer comme lu` calls `markAllNotificationsRead()`, clears the panel and sets the count to `0`.
+- Buttons disable and handlers guard in-flight state (`pendingIds`, `markingAll`) so double clicks never fire duplicate read/mark-all requests or race the counter. A failed action leaves items in place and shows `showToast(errorMessage(e), "error")`; on 401 the poller stops and `client.ts` handles the login redirect without an error toast (per the 401 rule above).
+
+| Notification `type` | Role of viewer | Destination URL | Displays the target request? |
+|---|---|---|---|
+| `DECISION_MADE` | `EMPLOYEE`, `MANAGER` (requester) | `/employee/my-requests.html` | Yes, per S2-21 spec (`Mes demandes` lists the caller's own requests in all statuses). Today the page is still an empty shell until S2-21 lands. |
+| `REQUEST_RECEIVED` | `MANAGER` (team manager), or `HR` if S2-12 notifies HR of a manager's request | `/manager/inbox.html` | For a `MANAGER`, yes once S2-22 is built (new requests are `PENDING` and the manager inbox lists team `PENDING` requests excluding own). For `HR`, yes only for manager requests (contract #6). |
+| `REQUEST_CANCELLED` | `MANAGER` (team manager), or `HR` | `/manager/inbox.html` | **No — best-effort landing page only.** See limitation below. |
+
+**Destination URLs are an interpretation, not a contract rule.** S2-23 only says *"goes to the right page"*; it does not name URLs, and no page reads `?requestId=` or `?status=`.
+
+**Known limitation — `REQUEST_CANCELLED` cannot be displayed on any existing page.**
+- The documented recipient of `REQUEST_CANCELLED` is the team manager (`docs/sprint-2.md` S2-11). The bell lands that user on `/manager/inbox.html`, which they are allowed to open.
+- However, the manager inbox (S2-22, contract #6) lists **PENDING requests only by default** and S2-22 specifies no status filter UI and no `status`/`requestId` URL parameter handling. A cancelled request is `CANCELLED`, not `PENDING`, so **the cancelled request itself will not be displayed on arrival**. (`/employee/my-requests.html` only shows the viewer's own requests, and `/employee/team.html` only shows `APPROVED` absence days, which cancellation deletes.)
+- Fixing that requires either an inbox status filter / query-parameter support in Frontend-2's files or a request-detail page and updated contract/spec. Both are outside S2-23 scope and file ownership (`docs/sprint-2.md` L78: *"Nobody edits the other's files"*), so S2-23 deliberately does not change them. The URL mapping and this limitation must be revisited if Frontend-2 or a future task adds such a view.
+- Also note: the mock `REQUEST_CANCELLED` fixture uses `requestId: 201`, which is not present in `mockInbox` or `mockRequests` at all.
+
+**Mock mode note (`VITE_MOCK=true`):** `listNotifications` mock fixtures are not filtered by recipient role — every role receives all fixtures. To avoid bouncing an `EMPLOYEE` to a forbidden `/manager/**` page in mock demos, the destination helper uses defensive fallbacks only: `EMPLOYEE` on `REQUEST_RECEIVED`/`REQUEST_CANCELLED` goes to `/employee/my-requests.html`, and `HR` on `DECISION_MADE` (which HR never legitimately receives) goes to `/`. These fallbacks are UX guards for mock data, not notification recipient rules.

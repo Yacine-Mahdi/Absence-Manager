@@ -92,3 +92,61 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 .toast--success { border-left: calc(var(--border-width) * 4) solid var(--color-ok); }
 .toast--error { border-left: calc(var(--border-width) * 4) solid var(--color-danger); }
 .toast--info { border-left: calc(var(--border-width) * 4) solid var(--color-brand); }
+
+/* Notification bell (S2-23). Panel and empty state use [hidden]: keep `display` off both classes. */
+.notification-bell { margin-top: var(--space-3); }
+.notification-bell__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.notification-bell__count {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-brand);
+  color: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.notification-bell__panel {
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.notification-bell__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.notification-bell__title { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--color-text); }
+.notification-bell__mark-all {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.notification-bell__mark-all:disabled { opacity: 0.6; cursor: default; }
+.notification-bell__list { display: grid; gap: var(--space-1); max-height: 20rem; overflow-y: auto; list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.notification-bell__item-button {
+  width: 100%;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.notification-bell__item-button:disabled { opacity: 0.6; cursor: progress; }
+.notification-bell__empty { margin: var(--space-2) 0 0; color: var(--color-muted); font-size: 0.9rem; }
