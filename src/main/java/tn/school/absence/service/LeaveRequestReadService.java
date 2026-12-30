@@ -139,7 +139,7 @@ public class LeaveRequestReadService {
     ) {
         if (from == null || to == null || to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > 91) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La p?riode doit ?tre valide et ne pas d?passer 92 jours");
+                    "La période doit être valide et ne pas dépasser 92 jours");
         }
         Long teamId = viewer.getRole() == Role.HR && requestedTeamId != null
                 ? requestedTeamId

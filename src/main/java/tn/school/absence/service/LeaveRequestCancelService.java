@@ -55,7 +55,7 @@ public class LeaveRequestCancelService {
         }
 
         if (request.getStatus() == RequestStatus.REJECTED || request.getStatus() == RequestStatus.CANCELLED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette demande est d?j? cl?tur?e");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cette demande est déjà clôturée");
         }
         if (request.getStatus() != RequestStatus.PENDING && request.getStatus() != RequestStatus.APPROVED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Statut de demande invalide");
@@ -64,7 +64,7 @@ public class LeaveRequestCancelService {
         if (request.getStatus() == RequestStatus.APPROVED) {
             if (!request.getStartDate().isAfter(LocalDate.now(clock))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "Impossible d'annuler une demande approuv?e d?j? commenc?e");
+                        "Impossible d'annuler une demande approuvée déjà commencée");
             }
             BigDecimal deducted = request.getBalanceDeductedDays() == null
                     ? BigDecimal.ZERO

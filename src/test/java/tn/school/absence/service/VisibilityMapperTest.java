@@ -50,19 +50,19 @@ class VisibilityMapperTest {
 
     @Test
     void colleagueCannotSeeJustificationRef() {
-        AppUser requester = user(2L, "lea@company.tn", "L?a", Role.EMPLOYEE, 3L);
+        AppUser requester = user(2L, "lea@company.tn", "Léa", Role.EMPLOYEE, 3L);
         AppUser colleague = user(5L, "tom@company.tn", "Tom", Role.EMPLOYEE, 3L);
 
         LeaveRequestDto dto = requestMapper.toDto(request(requester), colleague, requester, null);
 
         assertNull(dto.justificationRef());
-        assertEquals("L?a", dto.userFullName());
+        assertEquals("Léa", dto.userFullName());
         assertEquals("SICK", dto.typeCode());
     }
 
     @Test
     void requesterManagerAndHrSeeJustificationRef() {
-        AppUser requester = user(2L, "lea@company.tn", "L?a", Role.EMPLOYEE, 3L);
+        AppUser requester = user(2L, "lea@company.tn", "Léa", Role.EMPLOYEE, 3L);
         LeaveRequest request = request(requester);
 
         assertEquals("DOC-123",
@@ -77,7 +77,7 @@ class VisibilityMapperTest {
 
     @Test
     void managerOfOtherTeamCannotSeeJustificationRef() {
-        AppUser requester = user(2L, "lea@company.tn", "L?a", Role.EMPLOYEE, 3L);
+        AppUser requester = user(2L, "lea@company.tn", "Léa", Role.EMPLOYEE, 3L);
         AppUser otherManager = user(8L, "other@company.tn", "Autre", Role.MANAGER, 4L);
 
         assertNull(requestMapper.toDto(request(requester), otherManager, requester, null).justificationRef());
@@ -92,14 +92,14 @@ class VisibilityMapperTest {
         LeaveType confidential = new LeaveType();
         ReflectionTestUtils.setField(confidential, "code", "MEDICAL");
         ReflectionTestUtils.setField(confidential, "confidential", true);
-        AppUser requester = user(2L, "lea@company.tn", "L?a", Role.EMPLOYEE, 3L);
+        AppUser requester = user(2L, "lea@company.tn", "Léa", Role.EMPLOYEE, 3L);
         AppUser colleague = user(5L, "tom@company.tn", "Tom", Role.EMPLOYEE, 3L);
         AppUser manager = user(4L, "nadia@company.tn", "Nadia", Role.MANAGER, 3L);
         AppUser hr = user(1L, "omar@company.tn", "Omar", Role.HR, null);
 
         TeamAbsenceDto forColleague = absenceMapper.toDto(absence, confidential, colleague, requester);
         assertEquals("ABSENT", forColleague.typeCode());
-        assertEquals("L?a", forColleague.userFullName());
+        assertEquals("Léa", forColleague.userFullName());
         assertEquals(RequestStatus.APPROVED, forColleague.status());
 
         assertEquals("MEDICAL", absenceMapper.toDto(absence, confidential, manager, requester).typeCode());
@@ -119,7 +119,7 @@ class VisibilityMapperTest {
         TeamAbsenceDto dto = absenceMapper.toDto(
                 absence, paid,
                 user(5L, "tom@company.tn", "Tom", Role.EMPLOYEE, 3L),
-                user(2L, "lea@company.tn", "L?a", Role.EMPLOYEE, 3L)
+                user(2L, "lea@company.tn", "Léa", Role.EMPLOYEE, 3L)
         );
 
         assertEquals("PAID", dto.typeCode());
