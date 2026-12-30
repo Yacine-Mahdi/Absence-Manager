@@ -14,6 +14,14 @@ const RULE_FALLBACKS: Record<string, string> = {
 };
 
 /**
+ * French sentence for a stored rule code, e.g. `LeaveRequestDto.rejectionRule` (added by S2-21).
+ * Uses the same table as ruleMessage(), so each rule has ONE text. Unknown codes are shown as is.
+ */
+export function ruleLabel(code: string): string {
+  return RULE_FALLBACKS[code] ?? `Règle non respectée : ${code}`;
+}
+
+/**
  * Turns anything caught in a `catch` into a sentence for the user.
  * `error` is `unknown` (never `any`): we narrow it with instanceof before reading it.
  * Also useful with toasts: showToast(errorMessage(e), "error").

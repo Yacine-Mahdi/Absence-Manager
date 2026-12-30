@@ -16,6 +16,8 @@ All of them set text with `textContent`, so they are safe with API and user data
 | `showFormError()`, `clearFormError()` | `frontend/src/components/form-error.ts` | server error shown at the top of a form |
 | `errorMessage()` | `frontend/src/components/form-error.ts` | turn any caught error into a readable sentence |
 | `ruleMessage()` | `frontend/src/components/form-error.ts` | French message for a business-rule error (422/409/403), using `rule`, `message`, `violations` |
+| `ruleLabel()` | `frontend/src/components/form-error.ts` | French sentence for a stored rule code (`rejectionRule`) |
+| `<status-badge>`, `statusLabel()` | `frontend/src/components/status-badge.ts` | a request status: colour AND French word |
 | `showFormErrorMessage()` | `frontend/src/components/form-error.ts` | show an already-built message in the shared form error box |
 | `.table` classes | `frontend/src/styles/components.css` | every data table (Teams, Users, Holidays...) |
 
@@ -243,3 +245,20 @@ stop(); // Sprint 3 swaps the poller internals for SSE without changing the bell
 - Also note: the mock `REQUEST_CANCELLED` fixture uses `requestId: 201`, which is not present in `mockInbox` or `mockRequests` at all.
 
 **Mock mode note (`VITE_MOCK=true`):** `listNotifications` mock fixtures are not filtered by recipient role — every role receives all fixtures. To avoid bouncing an `EMPLOYEE` to a forbidden `/manager/**` page in mock demos, the destination helper uses defensive fallbacks only: `EMPLOYEE` on `REQUEST_RECEIVED`/`REQUEST_CANCELLED` goes to `/employee/my-requests.html`, and `HR` on `DECISION_MADE` (which HR never legitimately receives) goes to `/`. These fallbacks are UX guards for mock data, not notification recipient rules.
+
+## `ruleLabel(code)`: a stored rule code in French
+
+`ruleLabel(request.rejectionRule)` gives "Le solde de congés payés est insuffisant.".
+Same table as `ruleMessage()` (`RULE_FALLBACKS` in `form-error.ts`), so each rule has one text. Use it when you have
+a code without an error, e.g. a REJECTED row of "Mes demandes". Unknown codes are shown as is.
+
+## `<status-badge status="...">` and `statusLabel(status)`
+
+```ts
+cell.append(el("status-badge", { attrs: { status: request.status } }));   // "Approuvée" in green
+filter.append(el("option", { text: statusLabel("PENDING"), attrs: { value: "PENDING" } }));  // "En attente"
+```
+
+- The badge always shows the French word next to the colour: colour alone is not accessible.
+- Labels: PENDING "En attente", APPROVED "Approuvée", REJECTED "Refusée", CANCELLED "Annulée".
+- Colours come from `.badge--<status>` in `components.css` (tokens only).
