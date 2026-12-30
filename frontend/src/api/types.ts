@@ -234,3 +234,34 @@ export interface OptimizationResultDto {
   applied: boolean;
   items: OptimizationItemDto[];
 }
+
+// ===== Statistics (Scenario 6) =====
+
+/** Java: web/dto/TypeDaysDto */
+export interface TypeDaysDto {
+  typeCode: LeaveType;
+  days: number;
+}
+
+/** Java: web/dto/EmployeeStatsDto */
+export interface EmployeeStatsDto {
+  userId: number;
+  fullName: string;
+  absentDays: number;
+  paidDays: number;
+  paidLeaveBalance: number | null;
+}
+
+/** Java: web/dto/TeamStatsDto */
+export interface TeamStatsDto {
+  teamId: number;
+  teamName: string;
+  month: string;
+  teamSize: number;
+  workingDays: number;
+  absentDays: number;
+  absenceRate: number;
+  conflicts: number;
+  byType: TypeDaysDto[];
+  employees: EmployeeStatsDto[];
+}

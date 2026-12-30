@@ -1,1 +1,14 @@
 /* dashboard page styles. Use only tokens from tokens.css. */
+
+.dashboard { display: grid; gap: var(--space-4); }
+.dashboard__title { margin: 0; }
+.dashboard__subtitle { margin: 0 0 var(--space-2); }
+.dashboard__filters { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
+.dashboard__body { display: grid; gap: var(--space-4); }
+.dashboard__cards { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.dashboard__card-title { margin: 0; color: var(--color-muted); }
+.dashboard__card-value { margin: var(--space-1) 0; font-size: 2rem; font-weight: 700; }
+.dashboard__card-detail { margin: 0; color: var(--color-muted); }
+.dashboard__chart { max-width: 40rem; }
+.dashboard__info { color: var(--color-muted); }
+.dashboard__error { color: var(--color-danger); }

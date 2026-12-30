@@ -37,6 +37,7 @@ import tn.school.absence.service.LeaveRequestReadService;
 import tn.school.absence.service.LeaveRequestService;
 import tn.school.absence.service.NotificationInboxService;
 import tn.school.absence.service.OptimizationService;
+import tn.school.absence.service.StatsService;
 import tn.school.absence.service.RequestDecisionService;
 import tn.school.absence.service.SubmitResult;
 import tn.school.absence.service.UserService;
@@ -46,6 +47,7 @@ import tn.school.absence.web.controller.LeaveRequestReadController;
 import tn.school.absence.web.controller.ManagerRequestController;
 import tn.school.absence.web.controller.NotificationController;
 import tn.school.absence.web.controller.OptimizationController;
+import tn.school.absence.web.controller.StatsController;
 import tn.school.absence.web.controller.UserController;
 
 @WebMvcTest({
@@ -55,7 +57,8 @@ import tn.school.absence.web.controller.UserController;
         ManagerRequestController.class,
         UserController.class,
         NotificationController.class,
-        OptimizationController.class
+        OptimizationController.class,
+        StatsController.class
 })
 @Import(SecurityConfig.class)
 class SecurityMatrixTest {
@@ -83,6 +86,9 @@ class SecurityMatrixTest {
 
     @MockitoBean
     private OptimizationService optimizationService;
+
+    @MockitoBean
+    private StatsService statsService;
 
     @MockitoBean
     private UserRepository users;
@@ -122,6 +128,7 @@ class SecurityMatrixTest {
                 Arguments.of("POST", "/api/notifications/read-all", 401, 204, 204, 204),
                 Arguments.of("POST", "/api/manager/optimization", 401, 403, 200, 200),
                 Arguments.of("POST", "/api/manager/optimization/1/apply", 401, 403, 200, 200),
+                Arguments.of("GET", "/api/manager/stats?month=2027-07", 401, 403, 200, 200),
                 Arguments.of("PATCH", "/api/hr/users/1/active", 401, 403, 403, 200)
         );
     }

@@ -27,6 +27,8 @@ export default defineConfig({
         "my-requests": resolve(__dirname, "employee/my-requests.html"),
         team: resolve(__dirname, "employee/team.html"),
         inbox: resolve(__dirname, "manager/inbox.html"),
+        calendar: resolve(__dirname, "calendar.html"),
+        dashboard: resolve(__dirname, "manager/dashboard.html"),
       },
     },
   },

@@ -1,1 +1,11 @@
 /* calendar page styles. Use only tokens from tokens.css. */
+
+.calendar { display: grid; gap: var(--space-3); }
+.calendar__title { margin: 0; }
+.calendar__team { max-width: 20rem; }
+.calendar__legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; }
+.calendar__swatch { padding: var(--space-1) var(--space-2); border-radius: var(--radius); }
+.calendar__swatch--paid { background: var(--leave-paid); color: var(--color-surface); }
+.calendar__swatch--other { background: var(--leave-confidential); color: var(--color-surface); }
+.calendar__swatch--holiday { background: var(--holiday-bg); color: var(--color-text); }
+.calendar__grid { background: var(--color-surface); padding: var(--space-3); border-radius: var(--radius); }

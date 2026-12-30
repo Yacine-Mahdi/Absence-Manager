@@ -144,6 +144,7 @@ Roles: **E** employee, **M** manager, **H** HR. "Own" = the caller's own data. A
 | 14 | `GET /api/auth/me` (existing) | any | | 200 `MeDto` **plus** `paidLeaveBalance` | |
 | 15 | `POST /api/manager/optimization` | M (own team), H (`teamId` required) | `OptimizationRequest` | 200 `OptimizationResultDto` (proposal, nothing decided yet) | 400, 404 |
 | 16 | `POST /api/manager/optimization/{runId}/apply` | M of the team, H | none | 200 `OptimizationResultDto` (`applied: true`): granted requests APPROVED, the others REJECTED | 404, 409 (already applied, or the pending requests changed: run again) |
+| 17 | `GET /api/manager/stats?month=YYYY-MM&teamId=` | M (own team), H (`teamId` required) | `month`, e.g. `2027-07` | 200 `TeamStatsDto` | 400, 404 |
 
 **Optimization (Scenarios 5 and 7)**
 Candidates are the PENDING requests of the team that overlap the window (not the caller's own; for a manager, not another manager's).
@@ -164,6 +165,21 @@ export interface OptimizationResultDto { runId: number; teamId: number; windowSt
   totalValue: number; fifoValue: number; applied: boolean; items: OptimizationItemDto[] }
 ```
 Items are sorted by score, highest first.
+
+**Statistics (Scenario 6)**
+Counts come from `absence_days` (approved working days only). `absenceRate` is a percentage with one decimal: absent days / (team size including the manager x working days of the month). `conflicts` counts `conflict_log` rows of the team detected that month.
+```java
+public record TypeDaysDto(String typeCode, int days) {}
+public record EmployeeStatsDto(Long userId, String fullName, int absentDays, int paidDays, BigDecimal paidLeaveBalance) {}
+public record TeamStatsDto(Long teamId, String teamName, String month, int teamSize, int workingDays,
+        int absentDays, double absenceRate, int conflicts, List<TypeDaysDto> byType, List<EmployeeStatsDto> employees) {}
+```
+```ts
+export interface TypeDaysDto { typeCode: LeaveType; days: number }
+export interface EmployeeStatsDto { userId: number; fullName: string; absentDays: number; paidDays: number; paidLeaveBalance: number | null }
+export interface TeamStatsDto { teamId: number; teamName: string; month: string; teamSize: number; workingDays: number;
+  absentDays: number; absenceRate: number; conflicts: number; byType: TypeDaysDto[]; employees: EmployeeStatsDto[] }
+```
 
 Existing and unchanged: `GET /api/working-days?start&end`, `GET /api/holidays`, the HR teams/users/holidays endpoints.
 
