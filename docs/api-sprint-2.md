@@ -174,5 +174,5 @@ Changing a record's constructor breaks every `new MeDto(...)` / `new UserDto(...
 
 - **Frontend:** can build every page from this file with mock data (`VITE_MOCK`), before any endpoint exists. `workingDays` and balances shown while typing the form are hints; the server recomputes everything.
 - **Backend:** returns exactly these shapes. A field that is not in this file is not added without a PR to this file.
-- **Visibility:** `justificationRef` is `null` for colleagues and absent from mails and notifications; `TeamAbsenceDto.typeCode` is `"ABSENT"` for colleagues when the type is confidential. Manager and HR get real values.
+- **Visibility:** `justificationRef` is `null` for colleagues and absent from mails and notifications; `TeamAbsenceDto.typeCode` is `"ABSENT"` for colleagues when the type is confidential. Manager, HR and the absent employee themselves get real values.
 - **Handoffs and ownership:** see section 3 of `docs/sprint-2.md`.
