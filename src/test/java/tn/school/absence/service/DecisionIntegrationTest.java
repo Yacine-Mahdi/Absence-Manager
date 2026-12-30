@@ -93,4 +93,20 @@ class DecisionIntegrationTest {
         assertEquals(10, count("SELECT paid_leave_balance FROM users WHERE id = ?",
                 team.lea().getId()));
     }
+
+    @Test
+    void nonPaidTypesKeepBalance() {
+        var team = data.seedSupportTeam();
+        String[] types = { "SICK", "BIRTH", "BEREAVEMENT", "UNPAID" };
+        for (int i = 0; i < types.length; i++) {
+            LocalDate monday = day(6, 7).plusWeeks(i);
+            Long id = submissions.submit(team.lea().getId(),
+                    new LeaveRequestCreate(types[i], monday, monday, true, "ref"))
+                    .request().id();
+            assertEquals(HttpStatus.OK,
+                    decisions.approve(team.nadia().getId(), id, false).status());
+        }
+        assertEquals(10, count("SELECT paid_leave_balance FROM users WHERE id = ?",
+                team.lea().getId()));
+    }
 }
