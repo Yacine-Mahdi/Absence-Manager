@@ -76,6 +76,6 @@ public class LeaveRequestReadController {
 
     private AppUser viewer(Authentication auth) {
         return users.findByEmail(auth.getName()).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Non authentifi?"));
+                new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Non authentifié"));
     }
 }

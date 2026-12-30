@@ -109,7 +109,7 @@ public class LeaveRequestReadService {
             }
         } else {
             if (viewer.getTeamId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Manager sans ?quipe");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Manager sans équipe");
             }
             rows = requests.findByTeamAndStatus(viewer.getTeamId(), effective);
         }
@@ -139,13 +139,13 @@ public class LeaveRequestReadService {
     ) {
         if (from == null || to == null || to.isBefore(from) || ChronoUnit.DAYS.between(from, to) > 91) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "La p?riode doit ?tre valide et ne pas d?passer 92 jours");
+                    "La période doit être valide et ne pas dépasser 92 jours");
         }
         Long teamId = viewer.getRole() == Role.HR && requestedTeamId != null
                 ? requestedTeamId
                 : viewer.getTeamId();
         if (teamId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "?quipe introuvable");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Équipe introuvable");
         }
 
         List<AbsenceDay> days = absenceDays.findByTeamAndDayBetween(teamId, from, to);

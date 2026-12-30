@@ -4,3 +4,8 @@
   --fc-page-bg-color: var(--color-surface);
   --fc-today-bg-color: color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
+
+/* Calendar page: event colours by type, holidays as a highlighted background. */
+.calendar__event--paid { background: var(--leave-paid); border-color: var(--leave-paid); }
+.calendar__event--other { background: var(--leave-confidential); border-color: var(--leave-confidential); }
+.calendar__holiday { background: var(--holiday-bg); opacity: 1; }

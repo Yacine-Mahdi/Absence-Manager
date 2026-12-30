@@ -6,8 +6,7 @@ import { showToast } from "./components/toast";
 import { el } from "./dom";
 import { renderShell } from "./layout/shell";
 
-// Temporary demo value until GET /api/auth/me exposes paidLeaveBalance (S2-09).
-const TEMPORARY_DEMO_PAID_LEAVE_BALANCE_DAYS = 12;
+const dayCount = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 
 interface QuickLink {
   label: string;
@@ -34,14 +33,11 @@ async function start() {
   const content = el("section");
   content.append(el("h1", { text: `Bonjour ${user.fullName}` }));
 
-  if (user.role === "EMPLOYEE" || user.role === "MANAGER") {
+  if (user.paidLeaveBalance !== null) {
     const balanceCard = el("section", { className: "card" });
     balanceCard.append(
-      el("p", { className: "card__title", text: "Solde de congés payés (démo temporaire)" }),
-      el("p", { text: `${TEMPORARY_DEMO_PAID_LEAVE_BALANCE_DAYS} jours` }),
-      el("p", {
-        text: "Valeur temporaire affichée en attendant l'API /api/auth/me (S2-09). Ce n'est pas une donnée du backend.",
-      }),
+      el("p", { className: "card__title", text: "Solde de congés payés" }),
+      el("p", { text: `${dayCount.format(user.paidLeaveBalance)} jours` }),
     );
     content.append(balanceCard);
   }

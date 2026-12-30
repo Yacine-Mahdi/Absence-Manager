@@ -164,7 +164,7 @@ class LeaveRequestReadServiceTest {
     void teamAbsences_ignoresTeamIdForNonHrAndMasksConfidentialType() {
         AppUser viewer = user(5L, "tom@company.tn", Role.EMPLOYEE, 3L);
         AppUser requester = user(2L, "lea@company.tn", Role.EMPLOYEE, 3L);
-        requester.setFullName("L?a");
+        requester.setFullName("Léa");
         LocalDate day = LocalDate.of(2027, 5, 10);
         AbsenceDay absence = new AbsenceDay(new AbsenceDay.Key(7L, day), 2L, 3L, "MEDICAL");
         LeaveType medical = new LeaveType();
@@ -178,7 +178,7 @@ class LeaveRequestReadServiceTest {
 
         assertEquals(1, result.size());
         assertEquals("ABSENT", result.get(0).typeCode());
-        assertEquals("L?a", result.get(0).userFullName());
+        assertEquals("Léa", result.get(0).userFullName());
     }
 
     @Test

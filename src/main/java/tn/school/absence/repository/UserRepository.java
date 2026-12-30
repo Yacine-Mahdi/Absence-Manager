@@ -17,6 +17,8 @@ public interface UserRepository extends JpaRepository<AppUser, Long> {
 
     long countByRoleAndActive(Role role, boolean active);
 
+    List<AppUser> findByRoleAndActiveTrue(Role role);
+
     boolean existsByRoleAndTeamIdAndActiveTrue(Role role, Long teamId);
 
     boolean existsByRoleAndTeamIdAndActiveTrueAndIdNot(Role role, Long teamId, Long id);

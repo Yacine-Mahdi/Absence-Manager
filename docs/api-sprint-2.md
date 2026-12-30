@@ -142,6 +142,44 @@ Roles: **E** employee, **M** manager, **H** HR. "Own" = the caller's own data. A
 | 12 | `POST /api/notifications/read-all` | own | none | 204 | |
 | 13 | `PATCH /api/hr/users/{id}/active` | H | `{ "active": false }` | 200 `UserDto` | 404, 409 (last HR; see S2-04) |
 | 14 | `GET /api/auth/me` (existing) | any | | 200 `MeDto` **plus** `paidLeaveBalance` | |
+| 15 | `POST /api/manager/optimization` | M (own team), H (`teamId` required) | `OptimizationRequest` | 200 `OptimizationResultDto` (proposal, nothing decided yet) | 400, 404 |
+| 16 | `POST /api/manager/optimization/{runId}/apply` | M of the team, H | none | 200 `OptimizationResultDto` (`applied: true`): granted requests APPROVED, the others REJECTED | 404, 409 (already applied, or the pending requests changed: run again) |
+| 17 | `GET /api/manager/stats?month=YYYY-MM&teamId=` | M (own team), H (`teamId` required) | `month`, e.g. `2027-07` | 200 `TeamStatsDto` | 400, 404 |
+
+**Optimization (Scenarios 5 and 7)**
+Candidates are the PENDING requests of the team that overlap the window (not the caller's own; for a manager, not another manager's).
+Score = 5 x rotation + min(seniority, 10); rotation = 1 when the employee has no approved absence day in the same month last year.
+Greedy grants by score (ties: earlier submission) while the minimum staff holds every day; FIFO grants by arrival with the same check. Value = sum(score x working days).
+```java
+public record OptimizationRequest(Long teamId, @NotNull LocalDate windowStart, @NotNull LocalDate windowEnd) {}
+public record OptimizationItemDto(Long requestId, String employeeName, String typeCode, LocalDate startDate, LocalDate endDate,
+        int workingDays, boolean rotation, int seniorityYears, int score, boolean granted, boolean fifoGranted) {}
+public record OptimizationResultDto(Long runId, Long teamId, LocalDate windowStart, LocalDate windowEnd,
+        int totalValue, int fifoValue, boolean applied, List<OptimizationItemDto> items) {}
+```
+```ts
+export interface OptimizationRequest { teamId: number | null; windowStart: string; windowEnd: string }
+export interface OptimizationItemDto { requestId: number; employeeName: string; typeCode: LeaveType; startDate: string; endDate: string;
+  workingDays: number; rotation: boolean; seniorityYears: number; score: number; granted: boolean; fifoGranted: boolean }
+export interface OptimizationResultDto { runId: number; teamId: number; windowStart: string; windowEnd: string;
+  totalValue: number; fifoValue: number; applied: boolean; items: OptimizationItemDto[] }
+```
+Items are sorted by score, highest first.
+
+**Statistics (Scenario 6)**
+Counts come from `absence_days` (approved working days only). `absenceRate` is a percentage with one decimal: absent days / (team size including the manager x working days of the month). `conflicts` counts `conflict_log` rows of the team detected that month.
+```java
+public record TypeDaysDto(String typeCode, int days) {}
+public record EmployeeStatsDto(Long userId, String fullName, int absentDays, int paidDays, BigDecimal paidLeaveBalance) {}
+public record TeamStatsDto(Long teamId, String teamName, String month, int teamSize, int workingDays,
+        int absentDays, double absenceRate, int conflicts, List<TypeDaysDto> byType, List<EmployeeStatsDto> employees) {}
+```
+```ts
+export interface TypeDaysDto { typeCode: LeaveType; days: number }
+export interface EmployeeStatsDto { userId: number; fullName: string; absentDays: number; paidDays: number; paidLeaveBalance: number | null }
+export interface TeamStatsDto { teamId: number; teamName: string; month: string; teamSize: number; workingDays: number;
+  absentDays: number; absenceRate: number; conflicts: number; byType: TypeDaysDto[]; employees: EmployeeStatsDto[] }
+```
 
 Existing and unchanged: `GET /api/working-days?start&end`, `GET /api/holidays`, the HR teams/users/holidays endpoints.
 
@@ -174,5 +212,5 @@ Changing a record's constructor breaks every `new MeDto(...)` / `new UserDto(...
 
 - **Frontend:** can build every page from this file with mock data (`VITE_MOCK`), before any endpoint exists. `workingDays` and balances shown while typing the form are hints; the server recomputes everything.
 - **Backend:** returns exactly these shapes. A field that is not in this file is not added without a PR to this file.
-- **Visibility:** `justificationRef` is `null` for colleagues and absent from mails and notifications; `TeamAbsenceDto.typeCode` is `"ABSENT"` for colleagues when the type is confidential. Manager and HR get real values.
+- **Visibility:** `justificationRef` is `null` for colleagues and absent from mails and notifications; `TeamAbsenceDto.typeCode` is `"ABSENT"` for colleagues when the type is confidential. Manager, HR and the absent employee themselves get real values.
 - **Handoffs and ownership:** see section 3 of `docs/sprint-2.md`.
