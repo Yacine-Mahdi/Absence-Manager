@@ -104,6 +104,7 @@ class VisibilityMapperTest {
 
         assertEquals("MEDICAL", absenceMapper.toDto(absence, confidential, manager, requester).typeCode());
         assertEquals("MEDICAL", absenceMapper.toDto(absence, confidential, hr, requester).typeCode());
+        assertEquals("MEDICAL", absenceMapper.toDto(absence, confidential, requester, requester).typeCode());
     }
 
     @Test

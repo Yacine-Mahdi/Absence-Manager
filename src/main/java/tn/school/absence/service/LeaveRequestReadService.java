@@ -109,7 +109,7 @@ public class LeaveRequestReadService {
             }
         } else {
             if (viewer.getTeamId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Manager sans ?quipe");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Manager sans équipe");
             }
             rows = requests.findByTeamAndStatus(viewer.getTeamId(), effective);
         }
@@ -145,7 +145,7 @@ public class LeaveRequestReadService {
                 ? requestedTeamId
                 : viewer.getTeamId();
         if (teamId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "?quipe introuvable");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Équipe introuvable");
         }
 
         List<AbsenceDay> days = absenceDays.findByTeamAndDayBetween(teamId, from, to);
