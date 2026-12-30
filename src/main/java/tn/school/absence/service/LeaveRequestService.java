@@ -58,10 +58,13 @@ public class LeaveRequestService {
             throw badRequest("Aucun jour ouvré dans cette période");
         }
 
-        // TODO S2-05: add balance, active ranges and justification flags to
-        // RequestContext
+        var active = requests.findActiveByUserIdOverlapping(userId, body.startDate(), body.endDate())
+                .stream().map(a -> new DateRange(a.getStartDate(), a.getEndDate())).toList();
+
         var violations = ruleChecker.check(new RequestContext(toPolicy(type),
-                body.startDate(), body.endDate(), days, LocalDate.now(clock)));
+                body.startDate(), body.endDate(), days, LocalDate.now(clock),
+                userId, user.getPaidLeaveBalance(),
+                body.justificationProvided(), body.justificationRef(), active));
         var blocking = violations.stream()
                 .filter(v -> v.severity() == Severity.BLOCKING).toList();
 

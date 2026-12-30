@@ -2,6 +2,7 @@ package tn.school.absence.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 import java.time.*;
@@ -45,6 +46,7 @@ class LeaveRequestServiceTest {
         when(types.findById("PAID")).thenReturn(Optional.of(paid));
         when(workingDays.countWorkingDays(any(), any())).thenReturn(5);
         when(requests.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(user.getPaidLeaveBalance()).thenReturn(java.math.BigDecimal.TEN);
     }
 
     private LeaveRequestCreate body(String type, LocalDate start, LocalDate end) {
